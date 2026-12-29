@@ -1,6 +1,6 @@
 # nsh-chaos site
 
-The website for [nsh-chaos](https://github.com/JetSquirrel/nsh-chaos): static HTML and CSS, no build step.
+The website for [nsh-chaos](https://github.com/NativeShellCloud/nsh-chaos): static HTML and CSS, no build step.
 
 - `index.html`: the home page. It opens on 1,000 real seeds of `examples/retry-storm`, then shows one of them, seed 2, cut down to its cause.
 - `assets/storm.js`: draws the opening in WebGL2, with no libraries. It moves by itself. With reduced motion it is one still frame; without WebGL2, a still picture.

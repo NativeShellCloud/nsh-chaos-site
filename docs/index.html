@@ -57,7 +57,7 @@
   <nav aria-label="Site">
     <a href="./" aria-current="page">Docs</a>
     <a href="../found/">Bugs it found</a>
-    <a href="https://github.com/JetSquirrel/nsh-chaos">GitHub</a>
+    <a href="https://github.com/NativeShellCloud/nsh-chaos">GitHub</a>
   </nav>
 </header>
 
@@ -101,7 +101,7 @@
   <section id="install">
     <h2>Install</h2>
     <p>The command is a Rust program. It carries the TypeScript library inside, so your app needs no new dependency.</p>
-<pre>cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</pre>
+<pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre>
     <p>It needs NSH 0.10 on your <code>PATH</code>, or pass <code>--nsh</code> (or set <code>NSH</code>) to point at it. From a checkout, <code>cargo install --path cli</code> does the same.</p>
   </section>
 
@@ -407,7 +407,7 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
   <section id="library">
     <h2>In your own tests</h2>
     <p>The library runs under plain <code>nsh test</code>, one test per seed. Add it to the app, then call <code>chaos()</code> in a test file.</p>
-<pre>nsh add github:JetSquirrel/nsh-chaos     <span class="c"># or --path ../nsh-chaos</span></pre>
+<pre>nsh add github:NativeShellCloud/nsh-chaos     <span class="c"># or --path ../nsh-chaos</span></pre>
 <pre><span class="c">// App.chaos.test.tsx</span>
 <span class="k">import</span> { chaos } <span class="k">from</span> <span class="s">"nsh-chaos"</span>;
 
@@ -532,14 +532,14 @@ maxSpanDuration = <span class="s">"30s"</span></pre>
       <li><strong>One clock step in recorded request times, under load.</strong> NSH hands requests to the test asynchronously, so a request made at the very end of a step is sometimes recorded in the next. The app's behavior is the same on every run, so the reproducibility check compares behavior, and every check allows one step of slack.</li>
       <li><strong>Simulation isn't a device.</strong> Headless NSH runs the real engine, layout and JavaScript, but not a device's network stack, renderer or memory pressure.</li>
     </ul>
-    <p>The repository's <a href="https://github.com/JetSquirrel/nsh-chaos/blob/main/docs/DESIGN.md">design notes</a> cover the architecture, the measurements behind these points, and the small NSH changes that would remove the last two.</p>
+    <p>The repository's <a href="https://github.com/NativeShellCloud/nsh-chaos/blob/main/docs/DESIGN.md">design notes</a> cover the architecture, the measurements behind these points, and the small NSH changes that would remove the last two.</p>
   </section>
 </main>
 </div>
 
 <footer class="wrap footer">
   <span>nsh-chaos is open source under Apache-2.0.</span>
-  <a href="https://github.com/JetSquirrel/nsh-chaos">Source on GitHub</a>
+  <a href="https://github.com/NativeShellCloud/nsh-chaos">Source on GitHub</a>
   <a href="../">Home</a>
   <a href="https://nsh.dev">Native Shell</a>
 </footer>
