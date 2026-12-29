@@ -5,8 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs · nsh-chaos</title>
 <meta name="description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
+<link rel="canonical" href="https://nativeshellcloud.github.io/nsh-chaos/docs/">
+<meta name="theme-color" content="#e7ece4">
+<meta property="og:title" content="Docs · nsh-chaos">
+<meta property="og:description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://nativeshellcloud.github.io/nsh-chaos/docs/">
+<meta property="og:site_name" content="nsh-chaos">
+<meta property="og:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nsh-chaos: 1,000 real simulation seeds rendered as a landscape of network requests">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docs · nsh-chaos">
+<meta name="twitter:description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
+<meta name="twitter:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "nsh-chaos docs",
+  "description": "How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.",
+  "url": "https://nativeshellcloud.github.io/nsh-chaos/docs/",
+  "author": {
+    "@type": "Organization",
+    "name": "NativeShellCloud",
+    "url": "https://nativeshell.cloud/"
+  }
+}
+</script>
 <style>
   .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; padding-top: 24px; }
   .toc { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; font-size: 0.92rem; padding-bottom: 20px; }
@@ -17,7 +47,7 @@
   .toc a:hover { color: var(--ink); border-left-color: var(--ink); }
   .toc a.on { color: var(--pen); border-left-color: var(--pen); font-weight: 600; }
 
-  .doc { max-width: 820px; padding-bottom: 40px; }
+  .doc { min-width: 0; max-width: 820px; padding-bottom: 40px; }
   .doc h1 { font-size: clamp(2.2rem, 4.4vw, 3.2rem); letter-spacing: -0.03em; font-weight: 800; }
   .doc .lede { color: var(--ink-soft); font-size: 1.12rem; margin: 18px 0 0; max-width: var(--measure); }
   .doc section { margin-top: 72px; }
@@ -30,7 +60,7 @@
   .doc pre { margin: 14px 0 20px; }
   .doc strong { color: var(--ink); font-weight: 650; }
 
-  .table { overflow-x: auto; margin: 16px 0 24px; border-top: 2px solid var(--ink); }
+  .table { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0 24px; border-top: 2px solid var(--ink); }
   table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
   th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--grid-strong); }
   th { font-weight: 650; color: var(--ink); white-space: nowrap; }
@@ -49,6 +79,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
   <a class="brand" href="../" aria-label="nsh-chaos home">
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#dde4da"/><path d="M3 16h6l3-10 3 16 3-6h7" fill="none" stroke="#172536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="22" r="3.2" fill="none" stroke="#c2342b" stroke-width="2"/></svg>
@@ -94,7 +125,7 @@
   </ul>
 </nav>
 
-<main class="doc">
+<main id="main" class="doc">
   <h1>nsh-chaos docs</h1>
   <p class="lede">nsh-chaos draws a scenario from a seed (network faults, lifecycle changes and user actions on virtual time), runs your app's real code through it headless under <code>nsh test</code>, and judges the run with checks every networked app should pass. A failing seed is run again, minimized and saved with a trace you can replay. Only have a build? See <a href="#blackbox">Black box</a>.</p>
 
@@ -102,7 +133,7 @@
     <h2>Install</h2>
     <p>The command is a Rust program. It carries the TypeScript library inside, so your app needs no new dependency.</p>
 <pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre>
-    <p>It needs NSH 0.10 on your <code>PATH</code>, or pass <code>--nsh</code> (or set <code>NSH</code>) to point at it. From a checkout, <code>cargo install --path cli</code> does the same.</p>
+    <p>It needs NSH 0.11 on your <code>PATH</code>, or pass <code>--nsh</code> (or set <code>NSH</code>) to point at it. From a checkout, <code>cargo install --path cli</code> does the same.</p>
   </section>
 
   <section id="first-run">
@@ -135,7 +166,7 @@ press = <span class="s">"Refresh"</span></pre>
     <h2>The configuration file</h2>
     <p><code>nsh-chaos.toml</code> sits next to the app. Its schema is <code>schema/nsh-chaos.schema.json</code> in the repository. Durations are milliseconds or strings such as <code>"15s"</code>, <code>"500ms"</code> or <code>"2m"</code>.</p>
     <div class="table"><table>
-      <thead><tr><th>Key</th><th>Default</th><th>What it sets</th></tr></thead>
+      <thead><tr><th scope="col">Key</th><th scope="col">Default</th><th scope="col">What it sets</th></tr></thead>
       <tbody>
         <tr><td><code>entry</code></td><td>required</td><td>The app's entry, relative to the file.</td></tr>
         <tr><td><code>script</code></td><td>none</td><td>A module whose default export is merged over this file: route functions, invariants, custom actions. See <a href="#script">Scripts</a>.</td></tr>
@@ -186,7 +217,7 @@ status = 404</pre>
     <h2>Probes</h2>
     <p>Probes tell nsh-chaos what the screen shows. Each is an <code>nsh/test</code> selector: <code>id:&lt;testID&gt;</code>, <code>label:&lt;accessibilityLabel&gt;</code>, <code>text:&lt;text&gt;</code>, or a bare string (tried as a test ID, then a label, then a text).</p>
     <div class="table"><table>
-      <thead><tr><th>Probe</th><th>Used by</th></tr></thead>
+      <thead><tr><th scope="col">Probe</th><th scope="col">Used by</th></tr></thead>
       <tbody>
         <tr><td><code>loading</code></td><td><code>loading-timeout</code>, <code>recovery</code>. Without it, <code>loading-timeout</code> still runs when a view reports <code>accessibilityState.busy</code>.</td></tr>
         <tr><td><code>error</code></td><td><code>recovery</code>, <code>dependency-isolation</code>.</td></tr>
@@ -211,7 +242,7 @@ text = [<span class="s">"ns"</span>, <span class="s">"nsh"</span>, <span class="
 scroll = <span class="s">"id:feed"</span>
 distance = 600</pre>
     <div class="table"><table>
-      <thead><tr><th>Action</th><th>What it does</th></tr></thead>
+      <thead><tr><th scope="col">Action</th><th scope="col">What it does</th></tr></thead>
       <tbody>
         <tr><td><code>press</code></td><td>Presses the view a selector finds.</td></tr>
         <tr><td><code>type</code> + <code>text</code></td><td>Clears an input and types a text, or one picked from a list.</td></tr>
@@ -232,7 +263,7 @@ distance = 600</pre>
     <h2>Presets</h2>
     <p>A scenario draws a random subset of the presets you allow (all except <code>route-churn</code> when there are no actions). Two in five fault windows start at 0 s, so faults also hit the requests an app makes as it opens. The last <code>recovery</code> of each scenario has no faults. <code>nsh-chaos presets</code> lists them.</p>
     <div class="table"><table>
-      <thead><tr><th>Preset</th><th>Faults</th></tr></thead>
+      <thead><tr><th scope="col">Preset</th><th scope="col">Faults</th></tr></thead>
       <tbody>
         <tr><td><code>flaky-network</code></td><td>Connection resets on about 20% of requests and slow answers (0.3–3 s) on about 40%, for most of the run.</td></tr>
         <tr><td><code>upstream-503-storm</code></td><td>503 on about 90% of requests for 10–30 s, then 429 with <code>Retry-After</code> for a while.</td></tr>
@@ -267,7 +298,7 @@ match = <span class="s">"POST https://api.example.com/*"</span>
 p = 0.5
 fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     <div class="table"><table>
-      <thead><tr><th>Kind</th><th>Fields</th><th>What the app sees</th></tr></thead>
+      <thead><tr><th scope="col">Kind</th><th scope="col">Fields</th><th scope="col">What the app sees</th></tr></thead>
       <tbody>
         <tr><td><code>status</code></td><td><code>status</code>, <code>retryAfter</code> (s), <code>delay</code></td><td>An answer with that status.</td></tr>
         <tr><td><code>error</code></td><td><code>message</code>, <code>delay</code></td><td>The request fails, as a reset connection does.</td></tr>
@@ -288,7 +319,7 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     <h2>Oracles</h2>
     <p>Oracles are the checks a run must pass. Each limit is set under <code>[oracles]</code>; <code>false</code> turns a check off. Times are virtual time.</p>
     <div class="table"><table>
-      <thead><tr><th>Oracle</th><th>Setting (default)</th><th>Fails when</th></tr></thead>
+      <thead><tr><th scope="col">Oracle</th><th scope="col">Setting (default)</th><th scope="col">Fails when</th></tr></thead>
       <tbody>
         <tr><td><code>endpoint-rate</code></td><td><code>maxEndpointRate</code> (10)</td><td>More requests than this to one endpoint (method and URL without its query) in any second.</td></tr>
         <tr><td><code>total-rate</code></td><td><code>maxTotalRate</code> (30)</td><td>More requests than this in all, in any second.</td></tr>
@@ -353,7 +384,7 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     <h3><code>nsh-chaos run [DIR]</code></h3>
     <p>Runs seeded scenarios against the app in <code>DIR</code> (default: the current folder) and reports the violations.</p>
     <div class="table"><table>
-      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
       <tbody>
         <tr><td><code>-n, --seeds N</code></td><td>How many seeds (config <code>seeds</code>, else 100).</td></tr>
         <tr><td><code>--seed N</code></td><td>The first seed (config <code>seed</code>, else 1).</td></tr>
@@ -375,7 +406,7 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     <h3><code>nsh-chaos replay FILE</code></h3>
     <p>Runs the scenario in a failure file again (its minimized form) and prints its timeline. It exits 1 when it fails again.</p>
     <div class="table"><table>
-      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
       <tbody>
         <tr><td><code>--full</code></td><td>Replay the scenario as the seed drew it.</td></tr>
         <tr><td><code>--target T</code></td><td>Replay on a real NSH host: <code>windows</code>, <code>macos</code>, <code>linux</code>, <code>web</code>, <code>ios</code>, <code>android</code>, <code>tui</code>.</td></tr>
@@ -429,7 +460,7 @@ nsh-chaos blackbox MyApp.app --preset outage,slow-loris --target <span class="s"
 
     <h3>Faults</h3>
     <div class="table"><table>
-      <thead><tr><th>Preset</th><th>What happens to connections</th></tr></thead>
+      <thead><tr><th scope="col">Preset</th><th scope="col">What happens to connections</th></tr></thead>
       <tbody>
         <tr><td><code>flaky-network</code></td><td>About 20% are reset and about 40% take 0.3–3 s to open, for most of the run.</td></tr>
         <tr><td><code>outage</code></td><td>Every one is reset for 5–20 s.</td></tr>
@@ -442,7 +473,7 @@ nsh-chaos blackbox MyApp.app --preset outage,slow-loris --target <span class="s"
     </table></div>
     <h3>Checks</h3>
     <div class="table"><table>
-      <thead><tr><th>Oracle</th><th>Setting (default)</th><th>Fails when</th></tr></thead>
+      <thead><tr><th scope="col">Oracle</th><th scope="col">Setting (default)</th><th scope="col">Fails when</th></tr></thead>
       <tbody>
         <tr><td><code>host-connect-rate</code></td><td><code>--max-host-rate</code> (10)</td><td>More connections than this to one host in any second, besides that second's biggest burst.</td></tr>
         <tr><td><code>total-connect-rate</code></td><td><code>--max-total-rate</code> (30)</td><td>The same, over all hosts.</td></tr>
@@ -466,7 +497,7 @@ nsh-chaos blackbox MyApp.app --preset outage,slow-loris --target <span class="s"
 
     <h3>Options</h3>
     <div class="table"><table>
-      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
       <tbody>
         <tr><td><code>-n, --seeds N</code>, <code>--seed N</code></td><td>How many seeds (5), and the first one (1).</td></tr>
         <tr><td><code>--duration S</code>, <code>--recovery S</code></td><td>Seconds per seed (60), and how many of them at the end have no faults (15).</td></tr>
@@ -512,7 +543,7 @@ maxRate = 5              <span class="c"># exports a second</span>
 minErrorContextSpans = 2 <span class="c"># spans sent with an error, for context</span>
 maxSpanDuration = <span class="s">"30s"</span></pre>
     <div class="table"><table>
-      <thead><tr><th>Oracle</th><th>Fails when</th></tr></thead>
+      <thead><tr><th scope="col">Oracle</th><th scope="col">Fails when</th></tr></thead>
       <tbody>
         <tr><td><code>telemetry-blindspot</code></td><td>A core request fails and no error span or event is exported within <code>expectWithin</code>.</td></tr>
         <tr><td><code>telemetry-storm</code></td><td>Exports go faster than <code>maxRate</code> a second.</td></tr>
@@ -542,6 +573,7 @@ maxSpanDuration = <span class="s">"30s"</span></pre>
   <a href="https://github.com/NativeShellCloud/nsh-chaos">Source on GitHub</a>
   <a href="../">Home</a>
   <a href="https://nsh.dev">Native Shell</a>
+  <a href="https://nativeshell.cloud/">NativeShellCloud</a>
 </footer>
 
 <script>
@@ -551,7 +583,12 @@ const seen = new Set();
 const io = new IntersectionObserver((entries) => {
   for (const e of entries) e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
   const first = [...links.keys()].find((id) => seen.has(id));
-  links.forEach((a, id) => a.classList.toggle("on", id === first));
+  if (!first) return;
+  links.forEach((a, id) => {
+    const on = id === first;
+    a.classList.toggle("on", on);
+    if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+  });
 }, { rootMargin: "-10% 0px -70% 0px" });
 document.querySelectorAll(".doc section[id]").forEach((s) => io.observe(s));
 </script>

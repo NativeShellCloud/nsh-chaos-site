@@ -44,6 +44,14 @@ a { color: var(--pen); text-decoration-thickness: 1px; text-underline-offset: 3p
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 2px; }
 
+.skip {
+  position: fixed; left: 16px; top: 16px; z-index: 100;
+  padding: 10px 16px; border-radius: 6px;
+  background: var(--ink); color: var(--sheet); font-weight: 650; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus-visible { transform: translateY(0); outline-color: var(--marker); }
+
 code, pre, kbd, .mono {
   font-family: "Recursive", Menlo, Consolas, ui-monospace, monospace;
   font-variation-settings: "MONO" 1;
@@ -84,6 +92,10 @@ p { margin: 0 0 1em; }
 .top nav { display: flex; gap: 6px 22px; flex-wrap: wrap; justify-content: flex-end; }
 .top nav a { color: var(--ink-soft); text-decoration: none; font-size: 0.95rem; }
 .top nav a:hover, .top nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; }
+@media (max-width: 700px) {
+  .top nav { gap: 14px; flex-wrap: nowrap; }
+  .top nav a { font-size: 0.86rem; white-space: nowrap; }
+}
 
 /* Buttons */
 .button {

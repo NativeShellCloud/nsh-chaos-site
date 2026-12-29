@@ -5,13 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bugs nsh-chaos found</title>
 <meta name="description" content="Pull requests with bugs nsh-chaos found in open-source Native Shell projects, and what each one fixed.">
+<link rel="canonical" href="https://nativeshellcloud.github.io/nsh-chaos/found/">
+<meta name="theme-color" content="#e7ece4">
 <meta property="og:title" content="Bugs nsh-chaos found">
 <meta property="og:description" content="Bugs found by deterministic simulation testing in open-source Native Shell apps, each with its fix.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://nativeshellcloud.github.io/nsh-chaos/found/">
+<meta property="og:site_name" content="nsh-chaos">
+<meta property="og:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nsh-chaos: 1,000 real simulation seeds rendered as a landscape of network requests">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bugs nsh-chaos found">
+<meta name="twitter:description" content="Bugs found by deterministic simulation testing in open-source Native Shell apps, each with its fix.">
+<meta name="twitter:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="findings.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Bugs nsh-chaos found",
+  "description": "Pull requests with bugs nsh-chaos found in open-source Native Shell projects, and what each one fixed.",
+  "url": "https://nativeshellcloud.github.io/nsh-chaos/found/",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "nsh-chaos",
+    "url": "https://nativeshellcloud.github.io/nsh-chaos/"
+  }
+}
+</script>
 <style>
   .page { padding-top: clamp(24px, 5vw, 56px); }
   .page h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -0.03em; font-weight: 800; }
@@ -38,7 +64,7 @@
   .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
   .field input, .field select { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px; }
   .field input { width: min(320px, 70vw); }
-  .field input:focus, .field select:focus { border-color: var(--pen); outline: none; box-shadow: 0 0 0 3px var(--pen-soft); }
+  .field input:focus, .field select:focus { border-color: var(--pen); outline: 2px solid transparent; box-shadow: 0 0 0 3px var(--pen-soft); }
   .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
   .seg button { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 7px 12px; border: 0; background: var(--sheet); color: var(--ink); cursor: pointer; }
   .seg button + button { border-left: 1.5px solid var(--ink); }
@@ -95,6 +121,7 @@
 <noscript><style>#list:empty { min-height: 0; }</style></noscript>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
   <a class="brand" href="../" aria-label="nsh-chaos home">
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#dde4da"/><path d="M3 16h6l3-10 3 16 3-6h7" fill="none" stroke="#172536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="22" r="3.2" fill="none" stroke="#c2342b" stroke-width="2"/></svg>
@@ -107,7 +134,7 @@
   </nav>
 </header>
 
-<main class="wrap page">
+<main id="main" class="wrap page">
   <h1>Bugs nsh-chaos found</h1>
   <p class="lede" id="summary">Pull requests with bugs found by running nsh-chaos on open-source Native Shell projects, and what each one fixed.</p>
   <noscript><p class="lede">The list needs JavaScript. The same data is in <a href="findings.json">findings.json</a>.</p></noscript>
@@ -118,7 +145,7 @@
     <p class="hint">Pick one to list only the pull requests that fix one.</p>
   </section>
 
-  <div class="filters" role="search" hidden>
+  <div class="filters" role="search" aria-label="Filter pull requests" hidden>
     <label class="field">Search
       <input type="search" id="q" placeholder="A project, a check, a word" autocomplete="off">
     </label>
@@ -150,6 +177,7 @@
   <a href="https://github.com/NativeShellCloud/nsh-chaos">Source on GitHub</a>
   <a href="../docs/">Docs</a>
   <a href="https://nsh.dev">Native Shell</a>
+  <a href="https://nativeshell.cloud/">NativeShellCloud</a>
 </footer>
 
 <script>
@@ -198,7 +226,7 @@ function fix(x) {
   const cls = state.kind ? (x.kind === state.kind ? "hit" : "miss") : "";
   return `<li class="fix ${cls}"><span class="k">${esc(KINDS[x.kind])}</span><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p>
     ${x.numbers ? `<p class="numbers">${esc(x.numbers)}</p>` : ""}
-    <span class="tags">Found with ${x.found.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</span></li>`;
+    <span class="tags">Found with ${x.found.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}" aria-label="Filter by ${esc(t)}">${esc(t)}</button>`).join("")}</span></li>`;
 }
 
 function item(pr) {
@@ -209,7 +237,7 @@ function item(pr) {
     <div class="body">
       <ul class="fixes">${pr.fixes.map(fix).join("")}</ul>
       ${pr.numbers ? `<p class="numbers">${esc(pr.numbers)}</p>` : ""}
-      <div class="pr-foot"><a href="${url}">${esc(pr.repo)} pull request #${pr.pr}</a><a href="#${esc(pr.id)}" >Link to this</a></div>
+      <div class="pr-foot"><a href="${url}">${esc(pr.repo)} pull request #${pr.pr}</a><a href="#${esc(pr.id)}" aria-label="Link to ${esc(pr.project)} pull request #${pr.pr}">Link to this</a></div>
     </div>
   </details></li>`;
 }
@@ -251,12 +279,17 @@ function render() {
 }
 function set(changes) { Object.assign(state, changes, { shown: PAGE }); render(); }
 
+function hashId() {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; }
+}
+
 function openHash() {
-  const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const id = hashId();
+  const el = id && document.getElementById(id);
   if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "center" }); }
 }
 
-fetch("findings.json").then((r) => r.json()).then((json) => {
+fetch("findings.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((json) => {
   KINDS = json.kinds;
   DATA = json.prs.slice().sort((a, b) => b.date.localeCompare(a.date) || a.project.localeCompare(b.project) || b.pr - a.pr);
   const projects = [...new Set(DATA.map((pr) => pr.project))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
@@ -268,8 +301,9 @@ fetch("findings.json").then((r) => r.json()).then((json) => {
   document.querySelector(".filters").hidden = false;
   readURL();
   // A bug linked by its id is shown whatever the filters in the link say.
-  if (location.hash) {
-    const target = DATA.findIndex((pr) => "#" + pr.id === decodeURIComponent(location.hash));
+  const id = hashId();
+  if (id) {
+    const target = DATA.findIndex((pr) => pr.id === id);
     if (target >= 0) state.shown = Math.max(PAGE, target + 1);
   }
   render();

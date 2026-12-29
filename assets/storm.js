@@ -290,7 +290,7 @@ function createRenderer(data) {
 
   let W = 0, H = 0, targets = [], LEVELS = 6;
   function resize(w, h) {
-    if (w === W && h === H) return;
+    if (w <= 0 || h <= 0 || (w === W && h === H)) return;
     W = canvas.width = w; H = canvas.height = h;
     for (const t of targets) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
     targets = [];
@@ -395,13 +395,18 @@ function landscape(data, reduced) {
   }
 
   measure();
-  addEventListener("resize", () => { measure(); paint(); });
+  let resizeRaf = 0;
+  addEventListener("resize", () => {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; measure(); paint(); });
+  });
   if (reduced) { paint(); return; }
 
   // Lower the resolution if frames come late.
   let slow = 0, frames = 0;
   function loop(now) {
     raf = 0;
+    if (!visible || document.hidden) { last = 0; return; }
     // The glide is slow: on a 120 Hz screen, every other frame is enough.
     if (last && now - last < 10) { wake(); return; }
     const gap = last ? now - last : 16;
@@ -415,8 +420,13 @@ function landscape(data, reduced) {
     paint();
     if (running || Math.abs(mouse.x - mouse.sx) + Math.abs(mouse.y - mouse.sy) > 0.002) wake(); else last = 0;
   }
-  const wake = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
+  const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake(); }).observe(stage);
+  document.addEventListener("visibilitychange", () => {
+    last = 0;
+    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
+    else wake();
+  });
 
   stage.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
@@ -434,11 +444,20 @@ function landscape(data, reduced) {
     nextTap = (nextTap + 1) % 4;
     if (!running) $("pause").click();
   });
-  $("pause").addEventListener("click", (e) => { running = !running; e.currentTarget.textContent = running ? "Pause motion" : "Resume motion"; wake(); });
-  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); visible = false; root.classList.remove("live"); root.classList.add("poster"); });
+  const setRunning = (next) => {
+    running = next;
+    const btn = $("pause");
+    if (btn) { btn.textContent = running ? "Pause motion" : "Resume motion"; btn.setAttribute("aria-pressed", String(!running)); }
+    if (!running && raf) { cancelAnimationFrame(raf); raf = 0; last = 0; }
+    else wake();
+  };
+  $("pause").addEventListener("click", () => setRunning(!running));
+  reducedQuery.addEventListener("change", (e) => { if (e.matches) setRunning(false); });
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); visible = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } root.classList.remove("live"); root.classList.add("poster"); });
 }
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = reducedQuery.matches;
 try {
   landscape(await loadStorm(), reduced);
   if (!reduced) root.classList.add("live");
