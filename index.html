@@ -222,7 +222,7 @@
   <nav aria-label="Site">
     <a href="docs/">Docs</a>
     <a href="found/">Bugs it found</a>
-    <a href="https://github.com/JetSquirrel/nsh-chaos">GitHub</a>
+    <a href="https://github.com/NativeShellCloud/nsh-chaos">GitHub</a>
   </nav>
 </header>
 
@@ -234,7 +234,7 @@
         <p class="lede">nsh-chaos runs your <a href="https://nsh.dev">Native Shell</a> app's real code headless, through network faults, lifecycle changes and user actions drawn from a seed. When a seed fails, it checks that it fails again, removes every fault and step that doesn't matter, and saves a replay.</p>
         <div class="actions">
           <div class="install">
-            <code id="install-cmd">cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</code>
+            <code id="install-cmd">cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</code>
             <button type="button" data-copy="install-cmd">Copy</button>
           </div>
           <a class="button" href="docs/">Read the docs</a>
@@ -473,7 +473,7 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
 <section class="part" aria-labelledby="start-title">
   <div class="lead"><h2 id="start-title">Run it on your app</h2></div>
   <ol class="start">
-    <li><h3>Install the command</h3><pre>cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependency. It needs NSH 0.10 on your PATH.</p></li>
+    <li><h3>Install the command</h3><pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependency. It needs NSH 0.10 on your PATH.</p></li>
     <li><h3>Describe a healthy server</h3><pre>nsh-chaos init</pre><p>Then fill in its routes and the <code>testID</code>s of your loading, error and ready views.</p></li>
     <li><h3>Run 100 seeds</h3><pre>nsh-chaos run</pre><p>One <code>nsh test</code> process per core. Failures are minimized and saved. In CI, <code>--junit</code> and <code>--sarif</code> write reports.</p></li>
     <li><h3>Replay a failure</h3><pre>nsh-chaos replay .nsh-chaos/report/failures/seed-17.json</pre><p>Add <code>--target macos</code> to watch it on a real window.</p></li>
@@ -482,9 +482,9 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
 </section>
 <footer class="wrap footer">
   <span>nsh-chaos is open source under Apache-2.0.</span>
-  <a href="https://github.com/JetSquirrel/nsh-chaos">Source on GitHub</a>
+  <a href="https://github.com/NativeShellCloud/nsh-chaos">Source on GitHub</a>
   <a href="docs/">Docs</a>
-  <a href="https://github.com/JetSquirrel/nsh-chaos/blob/main/docs/DESIGN.md">Design notes</a>
+  <a href="https://github.com/NativeShellCloud/nsh-chaos/blob/main/docs/DESIGN.md">Design notes</a>
   <a href="https://nsh.dev">Native Shell</a>
 </footer>
 </div>
