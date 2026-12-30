@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bugs nsh-chaos found</title>
-<meta name="description" content="Pull requests with bugs nsh-chaos found in open-source Native Shell projects, and what each one fixed.">
+<meta name="description" content="Bugs nsh-chaos found in open-source Native Shell projects, linked to each pull request and fix.">
 <link rel="canonical" href="https://nativeshellcloud.github.io/nsh-chaos/found/">
 <meta name="theme-color" content="#e7ece4">
 <meta property="og:title" content="Bugs nsh-chaos found">
-<meta property="og:description" content="Bugs found by deterministic simulation testing in open-source Native Shell apps, each with its fix.">
+<meta property="og:description" content="Bugs found by deterministic simulation testing in open-source Native Shell projects, linked to each pull request and fix.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nativeshellcloud.github.io/nsh-chaos/found/">
 <meta property="og:site_name" content="nsh-chaos">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="nsh-chaos: 1,000 real simulation seeds rendered as a landscape of network requests">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bugs nsh-chaos found">
-<meta name="twitter:description" content="Bugs found by deterministic simulation testing in open-source Native Shell apps, each with its fix.">
+<meta name="twitter:description" content="Bugs found by deterministic simulation testing in open-source Native Shell projects, linked to each pull request and fix.">
 <meta name="twitter:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Bugs nsh-chaos found",
-  "description": "Pull requests with bugs nsh-chaos found in open-source Native Shell projects, and what each one fixed.",
+  "description": "Bugs nsh-chaos found in open-source Native Shell projects, linked to each pull request and fix.",
   "url": "https://nativeshellcloud.github.io/nsh-chaos/found/",
   "isPartOf": {
     "@type": "WebSite",
@@ -136,18 +136,18 @@
 
 <main id="main" class="wrap page">
   <h1>Bugs nsh-chaos found</h1>
-  <p class="lede" id="summary">Pull requests with bugs found by running nsh-chaos on open-source Native Shell projects, and what each one fixed.</p>
-  <noscript><p class="lede">The list needs JavaScript. The same data is in <a href="findings.json">findings.json</a>.</p></noscript>
+  <p class="lede" id="summary">Pull requests fixing bugs found by running nsh-chaos on open-source Native Shell projects.</p>
+  <noscript><p class="lede">JavaScript is required to filter this list. The full dataset is available in <a href="findings.json">findings.json</a>.</p></noscript>
 
   <section class="kinds" aria-labelledby="kinds-title" hidden>
     <h2 id="kinds-title">What the bugs were</h2>
     <ul class="bars" id="bars"></ul>
-    <p class="hint">Pick one to list only the pull requests that fix one.</p>
+    <p class="hint">Select a category to filter pull requests by bug type.</p>
   </section>
 
   <div class="filters" role="search" aria-label="Filter pull requests" hidden>
     <label class="field">Search
-      <input type="search" id="q" placeholder="A project, a check, a word" autocomplete="off">
+      <input type="search" id="q" placeholder="Project, oracle, preset, or keyword" autocomplete="off">
     </label>
     <label class="field">Project
       <select id="project"><option value="">All projects</option></select>
@@ -167,8 +167,8 @@
   <div id="list"></div>
 
   <section class="add" aria-labelledby="add-title">
-    <h2 id="add-title">Found one with nsh-chaos?</h2>
-    <p>Add it to <a href="https://github.com/NativeShellCloud/nsh-chaos-site/blob/main/found/findings.json">findings.json</a> in a pull request: the pull request with the fix, and for each bug it fixes, what went wrong, the cause and fix, and the checks and presets that caught it.</p>
+    <h2 id="add-title">Found a bug with nsh-chaos?</h2>
+    <p>Add it to <a href="https://github.com/NativeShellCloud/nsh-chaos-site/blob/main/found/findings.json">findings.json</a> in a pull request: include the fix PR, and for each bug note what went wrong, the cause and fix, and the oracles or presets that caught it.</p>
   </section>
 </main>
 
@@ -237,7 +237,7 @@ function item(pr) {
     <div class="body">
       <ul class="fixes">${pr.fixes.map(fix).join("")}</ul>
       ${pr.numbers ? `<p class="numbers">${esc(pr.numbers)}</p>` : ""}
-      <div class="pr-foot"><a href="${url}">${esc(pr.repo)} pull request #${pr.pr}</a><a href="#${esc(pr.id)}" aria-label="Link to ${esc(pr.project)} pull request #${pr.pr}">Link to this</a></div>
+      <div class="pr-foot"><a href="${url}">${esc(pr.repo)} pull request #${pr.pr}</a><a href="#${esc(pr.id)}" aria-label="Permalink to ${esc(pr.project)} pull request #${pr.pr}">Permalink</a></div>
     </div>
   </details></li>`;
 }
@@ -263,7 +263,7 @@ function renderList() {
   let html = "";
   for (const [m, prs] of months) html += `<h2 class="month">${m}</h2><ul class="items">${prs.map(item).join("")}</ul>`;
   const left = list.length - shown.length;
-  if (left > 0) html += `<p class="more"><button type="button" class="button" data-more>Show ${Math.min(PAGE, left)} more of ${left}</button></p>`;
+  if (left > 0) html += `<p class="more"><button type="button" class="button" data-more>Show ${Math.min(PAGE, left)} more (${left} remaining)</button></p>`;
   $("list").innerHTML = html;
   // Entries open before a filter changed stay open.
   open.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
@@ -295,7 +295,7 @@ fetch("findings.json").then((r) => { if (!r.ok) throw new Error(r.status); retur
   const projects = [...new Set(DATA.map((pr) => pr.project))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
   const merged = DATA.filter((pr) => pr.status === "merged").length;
   const bugs = DATA.reduce((n, pr) => n + pr.fixes.length, 0);
-  $("summary").innerHTML = `<strong>${DATA.length}</strong> pull requests to <strong>${projects.length}</strong> open-source Native Shell projects, fixing <strong>${bugs}</strong> bugs nsh-chaos found. <strong>${merged}</strong> are merged. Open one to see what it fixed.`;
+  $("summary").innerHTML = `<strong>${DATA.length}</strong> pull requests across <strong>${projects.length}</strong> open-source Native Shell projects, fixing <strong>${bugs}</strong> bugs found by nsh-chaos (<strong>${merged}</strong> merged). Select any row to see what it fixed.`;
   $("project").insertAdjacentHTML("beforeend", projects.map((p) => `<option>${esc(p)}</option>`).join(""));
   document.querySelector(".kinds").hidden = false;
   document.querySelector(".filters").hidden = false;
@@ -309,7 +309,7 @@ fetch("findings.json").then((r) => { if (!r.ok) throw new Error(r.status); retur
   render();
   openHash();
 }).catch(() => {
-  $("list").innerHTML = `<p class="empty">The list didn't load. The data is in <a href="findings.json">findings.json</a>.</p>`;
+  $("list").innerHTML = `<p class="empty">Failed to load the bug list. You can read the raw data in <a href="findings.json">findings.json</a>.</p>`;
 });
 
 let typing;

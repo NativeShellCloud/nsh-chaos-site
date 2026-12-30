@@ -91,5 +91,5 @@ try {
     resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; bars(); });
   });
 } catch (err) {
-  console.warn("nsh-chaos: charts did not load.", err);
+  console.warn("nsh-chaos: failed to load chart data.", err);
 }

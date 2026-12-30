@@ -462,6 +462,6 @@ try {
   landscape(await loadStorm(), reduced);
   if (!reduced) root.classList.add("live");
 } catch (err) {
-  console.warn("nsh-chaos: showing a still picture.", err);
+  console.warn("nsh-chaos: WebGL2 unavailable; showing static fallback.", err);
   root.classList.add("poster");
 }

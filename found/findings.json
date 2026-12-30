@@ -1,8 +1,8 @@
 {
   "kinds": {
     "storm": "Too many requests",
-    "stale": "An older answer shown",
-    "bad-data": "Thrown by a bad answer",
+    "stale": "Stale response shown",
+    "bad-data": "Broke on bad data",
     "stuck": "Never recovered by itself",
     "stall": "App froze",
     "saved": "Saved data lost or wrong"
@@ -128,7 +128,7 @@
       "fixes": [
         {
           "kind": "saved",
-          "title": "Saved settings of the wrong shape crashed it on every launch",
+          "title": "Saved settings of the wrong shape crashed the app on every launch",
           "detail": "Settings that were valid JSON of the wrong shape were used as they were, over the defaults: a list in place of the settings threw on every launch, and one value of the wrong type threw on launch or once there were two panes. A damaged value now keeps its default.",
           "found": [
             "storage-corrupt",
@@ -200,7 +200,7 @@
         {
           "kind": "stale",
           "title": "A table was shown with another table's columns",
-          "detail": "Picking a table while the one before was still loading could leave the first one's columns under the second one's name. Traces, flows and the schema tree had the same fault.",
+          "detail": "Picking a table while the one before was still loading could leave the first one's columns under the second one's name. Traces, flows, and the schema tree had the same fault.",
           "found": [
             "invariant"
           ]
@@ -237,7 +237,7 @@
         {
           "kind": "saved",
           "title": "One damaged settings entry hid every saved connection",
-          "detail": "Settings, recent searches and connections were read in one go, so a damaged entry dropped the connections after it, and the next connection saved replaced the old list for good. An entry holding null stopped Petal from starting properly.",
+          "detail": "Settings, recent searches, and connections were read in one go, so a damaged entry dropped the connections after it, and the next connection saved replaced the old list for good. An entry holding null stopped Petal from starting properly.",
           "found": [
             "storage-corrupt"
           ]
@@ -276,7 +276,7 @@
         {
           "kind": "bad-data",
           "title": "A damaged settings answer became an unhandled rejection",
-          "detail": "An error thrown while applying settings escaped the promise chain and left the confirmed settings half changed. It is now caught, rolled back and shown.",
+          "detail": "An error thrown while applying settings escaped the promise chain and left the confirmed settings half changed. It is now caught, rolled back, and shown.",
           "found": [
             "corrupt-data",
             "unhandled-rejection"
