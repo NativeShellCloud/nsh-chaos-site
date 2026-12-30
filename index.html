@@ -5,22 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nsh-chaos: deterministic simulation testing for Native Shell apps</title>
 <meta name="description" content="nsh-chaos runs a Native Shell app's real code headless through seeded network faults, lifecycle changes and user actions on virtual time, then shrinks every failing seed to the faults and steps that matter and saves a replay.">
+<link rel="canonical" href="https://nativeshellcloud.github.io/nsh-chaos/">
+<meta name="theme-color" content="#0a111c">
 <meta property="og:title" content="nsh-chaos">
 <meta property="og:description" content="Sixty seconds of bad network, shrunk to the tap that broke it. Deterministic simulation testing for Native Shell apps.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://nativeshellcloud.github.io/nsh-chaos/">
+<meta property="og:site_name" content="nsh-chaos">
+<meta property="og:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="nsh-chaos: 1,000 real simulation seeds rendered as a landscape of network requests">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="nsh-chaos">
+<meta name="twitter:description" content="Sixty seconds of bad network, shrunk to the tap that broke it. Deterministic simulation testing for Native Shell apps.">
+<meta name="twitter:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="assets/storm.js">
 <link rel="preload" href="assets/storm.bin" as="fetch" crossorigin fetchpriority="low">
 <link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "nsh-chaos",
+  "description": "Deterministic simulation testing for Native Shell apps: seeded network faults, lifecycle changes and user actions on virtual time, generic reliability oracles, shrinking and replay.",
+  "url": "https://nativeshellcloud.github.io/nsh-chaos/",
+  "codeRepository": "https://github.com/NativeShellCloud/nsh-chaos",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "programmingLanguage": ["Rust", "TypeScript"],
+  "author": {
+    "@type": "Organization",
+    "name": "NativeShellCloud",
+    "url": "https://nativeshell.cloud/"
+  }
+}
+</script>
 <style>
   /* The scene: a landscape of real requests, drawn by assets/storm.js */
   :root { --night: #0a111c; --bone: #eef2ec; }
   .scene { position: relative; background: var(--night); color: var(--bone); }
   .stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
   #storm { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--night); }
-  .stage .top { position: absolute; inset: 0 0 auto; z-index: 3; max-width: none; }
-  .stage .brand, .stage .top nav a, .stage .top nav a:hover { color: var(--bone); }
+  .home-top { position: absolute; inset: 0 0 auto; z-index: 3; max-width: none; }
+  .home-top .brand, .home-top nav a, .home-top nav a:hover { color: var(--bone); }
+  .home-top :focus-visible, .scene :focus-visible, .dusk :focus-visible { outline-color: #9db7ff; }
 
   .hero { position: absolute; z-index: 2; left: 0; right: 0; top: clamp(78px, 11vh, 130px); padding: 0 var(--gutter); pointer-events: none; }
   .hero > * { pointer-events: auto; }
@@ -59,6 +89,7 @@
   .run h3 span { display: block; font-size: 1rem; font-weight: 450; letter-spacing: 0; color: var(--ink-soft); }
   .run .left { margin: 0; font-size: clamp(1.2rem, 2vw, 1.85rem); font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; }
   .track { position: relative; min-height: 30px; }
+  #seed-server { min-height: 84px; }
   .track i { position: absolute; top: 0; bottom: 0; font-style: normal; }
   .track div { position: relative; height: 24px; margin: 3px 0; }
   .track .w { background: var(--marker-soft); color: var(--ink-soft); font-size: 0.82rem; line-height: 24px; padding-left: 1.5%; border-radius: 3px; white-space: nowrap; box-sizing: border-box; }
@@ -188,8 +219,6 @@
   @media (max-width: 700px) {
     :root { --edge: 22px; }
     body { font-size: 16px; }
-    .top nav { gap: 14px; flex-wrap: nowrap; }
-    .top nav a { font-size: 0.86rem; white-space: nowrap; }
     .foot { background: linear-gradient(transparent, rgb(10 17 28 / .84) 24%, rgb(10 17 28 / .96)); padding-top: 90px; }
     .run-row { grid-template-columns: 1fr; row-gap: 10px; }
     .run-row.head { display: none; } .run h3 span { display: inline; margin-left: 6px; }
@@ -209,12 +238,8 @@
 </style>
 </head>
 <body>
-<main>
-<section class="scene" id="scene" aria-labelledby="headline">
-  <div class="stage" id="stage">
-    <canvas id="storm" aria-hidden="true"></canvas>
-
-<header class="wrap top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top home-top">
   <a class="brand" href="./" aria-label="nsh-chaos home">
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#dde4da"/><path d="M3 16h6l3-10 3 16 3-6h7" fill="none" stroke="#172536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="22" r="3.2" fill="none" stroke="#c2342b" stroke-width="2"/></svg>
     nsh-chaos
@@ -226,6 +251,11 @@
   </nav>
 </header>
 
+<main id="main">
+<section class="scene" id="scene" aria-labelledby="headline">
+  <div class="stage" id="stage">
+    <canvas id="storm" aria-hidden="true"></canvas>
+
     <div class="hero" id="hero">
       <h1 id="headline">Sixty seconds of bad network, shrunk to the tap that broke it.</h1>
     </div>
@@ -235,14 +265,14 @@
         <div class="actions">
           <div class="install">
             <code id="install-cmd">cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</code>
-            <button type="button" data-copy="install-cmd">Copy</button>
+            <button type="button" data-copy="install-cmd" aria-label="Copy install command">Copy</button>
           </div>
           <a class="button" href="docs/">Read the docs</a>
         </div>
       </div>
       <div class="key">
       <p>1,000 real runs, 250,588 requests, a needle for each: <b class="blue">answered</b>, <b class="amber">failed</b>, or <b class="red">failing more than 10 times a second</b>. <span class="moving">Tap the field.</span></p>
-      <div class="links"><button type="button" id="pause" class="moving">Pause motion</button><a href="#seed">See what broke one run</a></div>
+      <div class="links"><button type="button" id="pause" class="moving" aria-pressed="false">Pause motion</button><a href="#seed">See what broke one run</a></div>
       </div>
     </div>
   </div>
@@ -473,7 +503,7 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
 <section class="part" aria-labelledby="start-title">
   <div class="lead"><h2 id="start-title">Run it on your app</h2></div>
   <ol class="start">
-    <li><h3>Install the command</h3><pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependency. It needs NSH 0.10 on your PATH.</p></li>
+    <li><h3>Install the command</h3><pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependency. It needs NSH 0.11 on your PATH.</p></li>
     <li><h3>Describe a healthy server</h3><pre>nsh-chaos init</pre><p>Then fill in its routes and the <code>testID</code>s of your loading, error and ready views.</p></li>
     <li><h3>Run 100 seeds</h3><pre>nsh-chaos run</pre><p>One <code>nsh test</code> process per core. Failures are minimized and saved. In CI, <code>--junit</code> and <code>--sarif</code> write reports.</p></li>
     <li><h3>Replay a failure</h3><pre>nsh-chaos replay .nsh-chaos/report/failures/seed-17.json</pre><p>Add <code>--target macos</code> to watch it on a real window.</p></li>
@@ -486,21 +516,22 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
   <a href="docs/">Docs</a>
   <a href="https://github.com/NativeShellCloud/nsh-chaos/blob/main/docs/DESIGN.md">Design notes</a>
   <a href="https://nsh.dev">Native Shell</a>
+  <a href="https://nativeshell.cloud/">NativeShellCloud</a>
 </footer>
 </div>
 
 <script>
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // The latest pull requests from bugs found, from the same data as found/.
-fetch("found/findings.json").then((r) => r.json()).then(({ prs }) => {
+fetch("found/findings.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(({ prs }) => {
   const list = prs.slice().sort((a, b) => b.date.localeCompare(a.date) || a.project.localeCompare(b.project) || b.pr - a.pr);
   const bugs = list.reduce((n, pr) => n + pr.fixes.length, 0);
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   document.getElementById("found-latest").innerHTML = list.slice(0, 4).map((pr) =>
-    `<li><a href="found/#${pr.id}"><span class="p">${esc(pr.project)}</span><span class="t">${esc(pr.title)}</span><span class="d">${plural(pr.fixes.length, "bug")}</span></a></li>`).join("");
+    `<li><a href="found/#${esc(pr.id)}"><span class="p">${esc(pr.project)}</span><span class="t">${esc(pr.title)}</span><span class="d">${plural(pr.fixes.length, "bug")}</span></a></li>`).join("");
   document.getElementById("found-link").textContent = `See all ${plural(list.length, "pull request")}, fixing ${plural(bugs, "bug")}`;
-}).catch(() => {});
+}).catch(() => { document.getElementById("found-latest").hidden = true; });
 
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   const text = document.getElementById(b.dataset.copy).textContent;
