@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nsh-chaos: deterministic simulation testing for Native Shell apps</title>
-<meta name="description" content="nsh-chaos runs a Native Shell app's real code headless through seeded network faults, lifecycle changes and user actions on virtual time, then shrinks every failing seed to the faults and steps that matter and saves a replay.">
+<meta name="description" content="nsh-chaos runs Native Shell apps headless through seeded faults on virtual time, shrinks failing seeds to their cause, and saves a replay.">
 <link rel="canonical" href="https://nativeshellcloud.github.io/nsh-chaos/">
 <meta name="theme-color" content="#0a111c">
 <meta property="og:title" content="nsh-chaos">
@@ -30,7 +30,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "nsh-chaos",
-  "description": "Deterministic simulation testing for Native Shell apps: seeded network faults, lifecycle changes and user actions on virtual time, generic reliability oracles, shrinking and replay.",
+  "description": "Deterministic simulation testing for Native Shell apps: seeded network faults, lifecycle changes, and user actions on virtual time, with built-in reliability oracles, shrinking, and replay.",
   "url": "https://nativeshellcloud.github.io/nsh-chaos/",
   "codeRepository": "https://github.com/NativeShellCloud/nsh-chaos",
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -261,7 +261,7 @@
     </div>
     <div class="foot" id="foot">
       <div class="pitch">
-        <p class="lede">nsh-chaos runs your <a href="https://nsh.dev">Native Shell</a> app's real code headless, through network faults, lifecycle changes and user actions drawn from a seed. When a seed fails, it checks that it fails again, removes every fault and step that doesn't matter, and saves a replay.</p>
+        <p class="lede">nsh-chaos runs your <a href="https://nsh.dev">Native Shell</a> app's real code headless through network faults, lifecycle changes, and user actions drawn from a seed. When a seed fails, it confirms the failure repeats, shrinks it to the faults and steps that matter, and saves a replay.</p>
         <div class="actions">
           <div class="install">
             <code id="install-cmd">cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</code>
@@ -271,7 +271,7 @@
         </div>
       </div>
       <div class="key">
-      <p>1,000 real runs, 250,588 requests, a needle for each: <b class="blue">answered</b>, <b class="amber">failed</b>, or <b class="red">failing more than 10 times a second</b>. <span class="moving">Tap the field.</span></p>
+      <p>1,000 real runs, 250,588 requests — one needle each: <b class="blue">answered</b>, <b class="amber">failed</b>, or <b class="red">failing more than 10 times a second</b>. <span class="moving">Tap the field.</span></p>
       <div class="links"><button type="button" id="pause" class="moving" aria-pressed="false">Pause motion</button><a href="#seed">See what broke one run</a></div>
       </div>
     </div>
@@ -282,11 +282,11 @@
 <section class="part seed" id="seed" aria-labelledby="seed-title">
   <div class="lead">
     <h2 id="seed-title">One failing run, cut down to its cause</h2>
-    <p>This is seed 2, one of the 799 runs that failed. nsh-chaos ran it 38 more times, leaving something out each time, and kept only what the failure needs. That is drawn dark below; the faint parts made no difference.</p>
+    <p>This is seed 2, one of the 799 runs that failed. nsh-chaos ran it 38 more times, dropping pieces each time, and kept only what triggers the failure. Those parts are drawn dark below; the faint parts made no difference.</p>
   </div>
   <div class="run">
     <div class="run-row head"><span></span><span><b>The run that failed</b>60 seconds</span><span><b>What it needs to fail</b>5.75 seconds</span></div>
-    <div class="run-row"><h3>The server <span>3 kinds of trouble</span></h3><div class="track" id="seed-server"></div><p class="left">Errors for 0.8 seconds</p></div>
+    <div class="run-row"><h3>The server <span>3 kinds of fault</span></h3><div class="track" id="seed-server"></div><p class="left">Errors for 0.8 seconds</p></div>
     <div class="run-row"><h3>The user <span>7 taps</span></h3><div class="track" id="seed-user"></div><p class="left">1 tap on Refresh</p></div>
     <div class="run-row"><h3>The app <span>46 requests</span></h3><div class="track" id="seed-app"></div><p class="left">4 failed requests in half a second</p></div>
     <div class="run-row last"><div class="run-ticks" aria-hidden="true"><span style="left:0">0 s</span><span style="left:33.33%">20 s</span><span style="left:66.67%">40 s</span><span style="left:100%">60 s</span></div></div>
@@ -294,7 +294,7 @@
   <div class="cause">
     <h3>The line in the app that did it</h3>
     <code class="line">setTimeout(load, 100);<svg viewBox="0 0 200 116" aria-hidden="true"><path d="M124 8C72 1 15 18 7 56c-6 36 45 54 98 52 52-2 92-20 89-54C191 20 138 3 80 13" fill="none" stroke="#c2342b" stroke-width="7" stroke-linecap="round"/></svg></code>
-    <p>When a request fails, the app asks again 100 ms later, for as long as the server is down. It should wait longer after each failure.</p>
+    <p>When a request fails, the app retries 100 ms later for as long as the server is down. It should wait longer after each failure.</p>
   </div>
 </section>
 
@@ -302,8 +302,8 @@
   <div class="six">
     <div class="tell">
       <h2 id="replay-title">What you get is a file that fails every time</h2>
-      <p>A failing seed runs twice, to check that it fails the same way. Then it is minimized and saved.</p>
-      <p>The same seed draws the same scenario on your laptop and in CI.</p>
+      <p>Every failing seed runs twice to confirm it fails the same way, then is shrunk to its minimal scenario and saved.</p>
+      <p>The same seed reproduces the same scenario on your laptop and in CI.</p>
     </div>
     <div class="show">
 <pre aria-label="nsh-chaos replay output for the minimized seed"><span class="dim">$</span> nsh-chaos replay .nsh-chaos/report/failures/seed-2.json
@@ -327,17 +327,17 @@
 <section class="part" aria-labelledby="days">
   <div class="lead">
     <h2 id="days">That was one kind of bad day. There are 18.</h2>
-    <p>Here is each one as seed 2 draws it, over the same 60 seconds. The one circled is behind the failure above. Nothing new goes wrong in the last 20 seconds, to see whether the app recovers.</p>
+    <p>Here is each preset as seed 2 draws it over the same 60 seconds; the circled one caused the failure above. The last 20 seconds stay calm to test whether the app recovers.</p>
   </div>
   <div class="days sweep" id="day-chart">
     <div class="ticks" aria-hidden="true"><span>0 s</span><span>10 s</span><span>20 s</span><span>30 s</span><span>40 s</span><span>60 s</span></div>
         <h3>The network</h3>
-        <div class="preset" data-preset="flaky-network"><div class="lane" aria-hidden="true"></div><p><code>flaky-network</code> A fifth of requests reset, two fifths take 0.3–3 s.</p></div>
+        <div class="preset" data-preset="flaky-network"><div class="lane" aria-hidden="true"></div><p><code>flaky-network</code> 20% of requests reset; 40% take 0.3–3 s.</p></div>
         <div class="preset seen" data-preset="upstream-503-storm"><div class="lane" aria-hidden="true"></div><p><code>upstream-503-storm</code> 503 on 90% of requests for 10–30 s, then 429 with Retry-After.</p></div>
         <div class="preset" data-preset="slow-loris"><div class="lane" aria-hidden="true"></div><p><code>slow-loris</code> Half the requests never answer; the rest take 5–20 s.</p></div>
         <div class="preset" data-preset="outage"><div class="lane" aria-hidden="true"></div><p><code>outage</code> Offline for 5–20 s.</p></div>
-        <div class="preset" data-preset="stream-stall"><div class="lane" aria-hidden="true"></div><p><code>stream-stall</code> Bodies arrive in slow chunks, and half stop halfway.</p></div>
-        <div class="preset" data-preset="corrupt-data"><div class="lane" aria-hidden="true"></div><p><code>corrupt-data</code> 200s with missing fields, empty bodies, cut-off JSON, GraphQL partial errors.</p></div>
+        <div class="preset" data-preset="stream-stall"><div class="lane" aria-hidden="true"></div><p><code>stream-stall</code> Bodies arrive in slow chunks; half stall partway.</p></div>
+        <div class="preset" data-preset="corrupt-data"><div class="lane" aria-hidden="true"></div><p><code>corrupt-data</code> 200s with missing fields, empty bodies, truncated JSON, or GraphQL partial errors.</p></div>
         <div class="preset" data-preset="optional-outage"><div class="lane" aria-hidden="true"></div><p><code>optional-outage</code> Only the services you marked optional fail.</p></div>
         <h3>The device</h3>
         <div class="preset" data-preset="lifecycle"><div class="lane" aria-hidden="true"></div><p><code>lifecycle</code> The app goes to the background and comes back.</p></div>
@@ -347,48 +347,48 @@
         <div class="preset" data-preset="image-outage"><div class="lane" aria-hidden="true"></div><p><code>image-outage</code> Remote images fail to load.</p></div>
         <div class="preset" data-preset="storage-corrupt"><div class="lane" aria-hidden="true"></div><p><code>storage-corrupt</code> Saved data is damaged before the app starts.</p></div>
         <h3>The user and sockets</h3>
-        <div class="preset" data-preset="route-churn"><div class="lane" aria-hidden="true"></div><p><code>route-churn</code> The user acts four times as often, while requests are in flight.</p></div>
-        <div class="preset" data-preset="a11y-explore"><div class="lane" aria-hidden="true"></div><p><code>a11y-explore</code> Presses, types into and scrolls whatever the accessibility tree offers.</p></div>
-        <div class="preset" data-preset="ws-disconnect-storm"><div class="lane" aria-hidden="true"></div><p><code>ws-disconnect-storm</code> Sockets drop, and most reconnects are refused.</p></div>
-        <div class="preset" data-preset="ws-frame-chaos"><div class="lane" aria-hidden="true"></div><p><code>ws-frame-chaos</code> Frames arrive late, out of order, corrupted or not at all.</p></div>
+        <div class="preset" data-preset="route-churn"><div class="lane" aria-hidden="true"></div><p><code>route-churn</code> The user acts four times as often while requests are in flight.</p></div>
+        <div class="preset" data-preset="a11y-explore"><div class="lane" aria-hidden="true"></div><p><code>a11y-explore</code> Presses, types into, and scrolls controls found in the accessibility tree.</p></div>
+        <div class="preset" data-preset="ws-disconnect-storm"><div class="lane" aria-hidden="true"></div><p><code>ws-disconnect-storm</code> WebSockets drop, and most reconnects are refused.</p></div>
+        <div class="preset" data-preset="ws-frame-chaos"><div class="lane" aria-hidden="true"></div><p><code>ws-frame-chaos</code> Frames arrive late, out of order, corrupted, or not at all.</p></div>
         <div class="preset" data-preset="ws-blackhole"><div class="lane" aria-hidden="true"></div><p><code>ws-blackhole</code> A socket goes silent without closing.</p></div>
-    <p class="legend"><span><i class="w"></i>Requests or sockets go wrong</span><span><i class="t"></i>The user acts</span><span><i class="d"></i>Something happens to the device</span></p>
+    <p class="legend"><span><i class="w"></i>Network or WebSocket fault</span><span><i class="t"></i>User action</span><span><i class="d"></i>Device event</span></p>
   </div>
 </section>
 
 <section class="part" aria-labelledby="catches">
   <div class="lead">
     <h2 id="catches">What it caught in those 1,000 seeds</h2>
-    <p>That was 16 hours and 40 minutes of bad network, run in 105 seconds on one laptop. Each bar is a seed, and red means it failed the check.</p>
+    <p>That was 16 hours and 40 minutes of bad network, run in 105 seconds on one laptop. Each bar is a seed; red marks a failure.</p>
   </div>
   <div class="codes sweep">
       <div class="code-row"><h3><code>retry-backoff</code></h3><p>Retries less than 200 ms apart, or waits that don't grow, while an endpoint keeps failing.</p><b>723 seeds</b><canvas data-check="retry-backoff" role="img" aria-label="723 of 1,000 seeds failed retry-backoff"></canvas></div>
       <div class="code-row"><h3><code>endpoint-rate</code></h3><p>More than 10 requests to one endpoint in any second.</p><b>548 seeds</b><canvas data-check="endpoint-rate" role="img" aria-label="548 of 1,000 seeds failed endpoint-rate"></canvas></div>
-      <div class="code-row"><h3><code>max-inflight</code></h3><p>More than 8 requests waiting at once: nothing cancelled, nothing shared.</p><b>405 seeds</b><canvas data-check="max-inflight" role="img" aria-label="405 of 1,000 seeds failed max-inflight"></canvas></div>
-      <div class="code-row"><h3><code>total-rate</code></h3><p>More than 30 requests in all in any second.</p><b>298 seeds</b><canvas data-check="total-rate" role="img" aria-label="298 of 1,000 seeds failed total-rate"></canvas></div>
+      <div class="code-row"><h3><code>max-inflight</code></h3><p>More than 8 requests in flight at once: nothing canceled, nothing shared.</p><b>405 seeds</b><canvas data-check="max-inflight" role="img" aria-label="405 of 1,000 seeds failed max-inflight"></canvas></div>
+      <div class="code-row"><h3><code>total-rate</code></h3><p>More than 30 total requests in any second.</p><b>298 seeds</b><canvas data-check="total-rate" role="img" aria-label="298 of 1,000 seeds failed total-rate"></canvas></div>
       <div class="code-row"><h3><code>loading-timeout</code></h3><p>A spinner up for more than 15 s: a request with no timeout.</p><b>187 seeds</b><canvas data-check="loading-timeout" role="img" aria-label="187 of 1,000 seeds failed loading-timeout"></canvas></div>
   </div>
   <div class="also">
     <h3>It also watches for</h3>
     <dl class="six">
       <div><dt><code>blank-screen</code></dt><dd>No text on screen for more than 5 s.</dd></div>
-      <div><dt><code>recovery</code></dt><dd>The app isn't back within 10 s of the faults stopping.</dd></div>
-      <div><dt><code>dependency-isolation</code></dt><dd>An optional service failing puts the main screen into its error state.</dd></div>
-      <div><dt><code>app-crash</code>, <code>unhandled-rejection</code></dt><dd>An uncaught exception, or a promise rejection nobody handled.</dd></div>
+      <div><dt><code>recovery</code></dt><dd>The app doesn't recover within 10 s after faults stop.</dd></div>
+      <div><dt><code>dependency-isolation</code></dt><dd>A failing optional service puts the main screen in an error state.</dd></div>
+      <div><dt><code>app-crash</code>, <code>unhandled-rejection</code></dt><dd>An uncaught exception or an unhandled promise rejection.</dd></div>
       <div><dt><code>event-loop-stall</code></dt><dd>JavaScript blocks the event loop for more than 2 s.</dd></div>
-      <div><dt><code>render-storm</code>, <code>layout-thrash</code></dt><dd>More than 120 commits, or 2,000 repeated layouts, in a second.</dd></div>
-      <div><dt><code>ws-reconnect-storm</code>, <code>ws-reconnect-backoff</code></dt><dd>A WebSocket reconnects more than 5 times a second, or without waiting longer each time.</dd></div>
-      <div><dt><code>telemetry-blindspot</code> and four more</dt><dd>Failures your telemetry never reports, exports that flood, error spans with no context.</dd></div>
+      <div><dt><code>render-storm</code>, <code>layout-thrash</code></dt><dd>More than 120 commits or 2,000 repeated layouts in any second.</dd></div>
+      <div><dt><code>ws-reconnect-storm</code>, <code>ws-reconnect-backoff</code></dt><dd>A WebSocket reconnects more than 5 times a second, or without backing off.</dd></div>
+      <div><dt><code>telemetry-blindspot</code> and four more</dt><dd>Failures your telemetry drops, export floods, broken trace links, or error spans without context.</dd></div>
       <div><dt><code>invariant:&lt;name&gt;</code></dt><dd>Anything you can check from the screen and the request log, written as a function.</dd></div>
     </dl>
-    <p class="note">These hold for any networked app. Limits are settings, and any check can be turned off. A check that needs to know what the screen shows reports "not evaluated" when you haven't said, instead of passing.</p>
+    <p class="note">These checks apply to any networked app. Thresholds are configurable, and any check can be disabled. Checks that need screen probes report "not evaluated" rather than passing silently.</p>
   </div>
 </section>
 
 <section class="part" id="found" aria-labelledby="found-title">
   <div class="lead">
     <h2 id="found-title">Bugs it found in real apps</h2>
-    <p id="found-summary">Each one went to an open-source NSH app as a pull request with the fix. Most needed no outage at all: slow answers, a quick second action, a device waking up, or one failed or damaged answer were enough.</p>
+    <p id="found-summary">Each bug went to an open-source Native Shell project as a pull request with a fix. Most needed no outage at all: a slow response, a quick second tap, a wake from sleep, or a single failed or corrupt response was enough.</p>
   </div>
   <ul class="found" id="found-latest"></ul>
   <p class="found-all"><a class="button" href="found/" id="found-link">See every bug it found</a></p>
@@ -398,8 +398,8 @@
   <div class="six">
     <div class="tell">
       <h2 id="real">Your app runs as it is</h2>
-      <p>There is no model of the app to write. nsh-chaos follows TigerBeetle's VOPR and FoundationDB's simulator: <strong>keep the real code, and replace only time, the network, the device and the user.</strong></p>
-      <p>You describe a healthy server and what the screen shows while loading, failing and ready.</p>
+      <p>No separate model of your app is required. Like TigerBeetle's VOPR and FoundationDB's simulator, nsh-chaos <strong>runs the real code and replaces only time, the network, the device, and the user.</strong></p>
+      <p>You describe a healthy server and what the screen shows when loading, failing, or ready.</p>
     </div>
     <div class="show pair">
 <pre aria-label="A minimal nsh-chaos.toml"><span class="c"># nsh-chaos.toml</span>
@@ -420,10 +420,10 @@ ready = <span class="s">"id:feed"</span>
 [[actions]]
 press = <span class="s">"Refresh"</span></pre>
       <ul class="seams">
-          <li><b>Time</b><span>A manual clock. Timers, frames and animations run in order; a minute of virtual time takes a fraction of a second.</span></li>
-          <li><b>The network</b><span>Every request goes to your routes, or to a fault: a 503, a reset, a hang, a slow or broken body.</span></li>
-          <li><b>The device</b><span>Background and foreground, offline, sleep and wake, a clock that jumps, a window that resizes.</span></li>
-          <li><b>The user</b><span>Taps, typing and scrolling from your list, or found by walking the accessibility tree.</span></li>
+          <li><b>Time</b><span>A manual clock. Timers, frames, and animations run in order; a minute of virtual time takes a fraction of a second.</span></li>
+          <li><b>The network</b><span>Every request hits your routes or a fault: a 503, a reset, a hang, or a slow or broken body.</span></li>
+          <li><b>The device</b><span>Background and foreground, offline, sleep and wake, clock jumps, and window resizes.</span></li>
+          <li><b>The user</b><span>Taps, typing, and scrolling from your action list, or discovered by walking the accessibility tree.</span></li>
         </ul>
     </div>
   </div>
@@ -433,8 +433,8 @@ press = <span class="s">"Refresh"</span></pre>
   <div class="six">
     <div class="tell">
       <h2 id="own">Checks only your app knows</h2>
-      <p>An invariant gets the app, the time and the request log after every step of the clock, and returns a message when something is wrong.</p>
-      <p>This one, from <code>examples/stale-search</code>, catches a search box that shows results for an older query. It fails on <strong>every seed, on a healthy network</strong>. Minimized, it is a single step: typing one phrase.</p>
+      <p>An invariant receives the app, virtual time, and the request log after every clock step, and returns a message when something is wrong.</p>
+      <p>This one, from <code>examples/stale-search</code>, catches a search box showing results for an older query. It fails on <strong>every seed, even on a healthy network</strong>. Shrunk, it is one step: typing a single phrase.</p>
     </div>
     <div class="show">
 <pre aria-label="An invariant in chaos.ts"><span class="c">// chaos.ts, named by script = "chaos.ts"</span>
@@ -467,8 +467,8 @@ press = <span class="s">"Refresh"</span></pre>
   <div class="six">
     <div class="tell">
       <h2 id="blackbox-title">Only have the build?</h2>
-      <p><code>nsh-chaos blackbox</code> runs a <code>.app</code>, a <code>.dmg</code> or an executable as it ships, behind a proxy that resets, refuses, delays, stalls, throttles and cuts its connections. Local data is saved first and put back before every seed and after the run.</p>
-      <p><strong>It sees less than a run from source.</strong> HTTPS stays encrypted, so it judges connections, not requests. It runs in real time and can't minimize a failure.</p>
+      <p><code>nsh-chaos blackbox</code> runs a shipped <code>.app</code>, <code>.dmg</code>, or executable behind a local proxy that resets, refuses, delays, stalls, throttles, and cuts connections. Local app data is backed up first, then restored before each seed and after the run.</p>
+      <p><strong>It sees less than a run from source.</strong> HTTPS stays encrypted, so it checks connections rather than requests. It runs in real time and cannot shrink a failure.</p>
       <p><a class="button" href="docs/#blackbox">Read about black-box runs</a></p>
     </div>
     <div class="show">
@@ -489,9 +489,9 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
 <section class="part next" aria-labelledby="limits-title">
   <div class="lead small"><h2 id="limits-title">What it can't see</h2></div>
   <ul class="limits">
-    <li><b>Your app's own randomness</b><span><code>Math.random()</code> in the app is real. If a failing seed behaves differently on its second run, the report says it isn't reproducible.</span></li>
-    <li><b>One clock step, sometimes</b><span>Under load, NSH can record a request in the next 50 ms step, so the checks allow one step of slack.</span></li>
-    <li><b>A real device</b><span>The engine, layout and JavaScript are real; the device's network stack, GPU and memory pressure are not. <code>blank-screen</code> sees text, not pixels.</span></li>
+    <li><b>Your app's own randomness</b><span><code>Math.random()</code> in the app is real. If a failing seed behaves differently on its second run, the report marks it non-reproducible.</span></li>
+    <li><b>One clock step, sometimes</b><span>Under load, NSH can record a request in the next 50 ms step, so time-based checks allow one step of slack.</span></li>
+    <li><b>Real device hardware</b><span>The engine, layout, and JavaScript are real; a device's network stack, GPU, and memory pressure are not. <code>blank-screen</code> inspects text, not pixels.</span></li>
   </ul>
 </section>
 </div>
@@ -499,14 +499,14 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
 
 <canvas class="skyline" id="skyline" aria-hidden="true"></canvas>
 <div class="dusk" id="dusk">
-<p class="sky-note">Each needle above is one of the 1,000 seeds. The taller it is, the more requests it made.</p>
+<p class="sky-note">Each needle above is one of the 1,000 seeds; taller needles made more requests.</p>
 <section class="part" aria-labelledby="start-title">
   <div class="lead"><h2 id="start-title">Run it on your app</h2></div>
   <ol class="start">
-    <li><h3>Install the command</h3><pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependency. It needs NSH 0.11 on your PATH.</p></li>
-    <li><h3>Describe a healthy server</h3><pre>nsh-chaos init</pre><p>Then fill in its routes and the <code>testID</code>s of your loading, error and ready views.</p></li>
-    <li><h3>Run 100 seeds</h3><pre>nsh-chaos run</pre><p>One <code>nsh test</code> process per core. Failures are minimized and saved. In CI, <code>--junit</code> and <code>--sarif</code> write reports.</p></li>
-    <li><h3>Replay a failure</h3><pre>nsh-chaos replay .nsh-chaos/report/failures/seed-17.json</pre><p>Add <code>--target macos</code> to watch it on a real window.</p></li>
+    <li><h3>Install the CLI</h3><pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependencies. Requires NSH 0.11 on your <code>PATH</code>.</p></li>
+    <li><h3>Describe a healthy server</h3><pre>nsh-chaos init</pre><p>Then fill in your routes and the <code>testID</code>s for your loading, error, and ready views.</p></li>
+    <li><h3>Run 100 seeds</h3><pre>nsh-chaos run</pre><p>Runs one <code>nsh test</code> process per core. Failures are shrunk and saved; pass <code>--junit</code> or <code>--sarif</code> for CI reports.</p></li>
+    <li><h3>Replay a failure</h3><pre>nsh-chaos replay .nsh-chaos/report/failures/seed-17.json</pre><p>Add <code>--target macos</code> to watch it in a real window.</p></li>
   </ol>
   <p class="more"><a class="button" href="docs/">Read the docs</a></p>
 </section>

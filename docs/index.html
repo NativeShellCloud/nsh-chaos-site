@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs · nsh-chaos</title>
-<meta name="description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
+<meta name="description" content="Configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, CLI flags, black-box testing, reports, and CI.">
 <link rel="canonical" href="https://nativeshellcloud.github.io/nsh-chaos/docs/">
 <meta name="theme-color" content="#e7ece4">
 <meta property="og:title" content="Docs · nsh-chaos">
-<meta property="og:description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
+<meta property="og:description" content="Configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, CLI flags, black-box testing, reports, and CI.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://nativeshellcloud.github.io/nsh-chaos/docs/">
 <meta property="og:site_name" content="nsh-chaos">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="nsh-chaos: 1,000 real simulation seeds rendered as a landscape of network requests">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Docs · nsh-chaos">
-<meta name="twitter:description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
+<meta name="twitter:description" content="Configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, CLI flags, black-box testing, reports, and CI.">
 <meta name="twitter:image" content="https://nativeshellcloud.github.io/nsh-chaos/assets/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "nsh-chaos docs",
-  "description": "How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.",
+  "description": "Configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, CLI flags, black-box testing, reports, and CI.",
   "url": "https://nativeshellcloud.github.io/nsh-chaos/docs/",
   "author": {
     "@type": "Organization",
@@ -112,7 +112,7 @@
   </ul>
   <p>Run</p>
   <ul>
-    <li><a href="#cli">The command</a></li>
+    <li><a href="#cli">CLI reference</a></li>
     <li><a href="#reports">Reports and CI</a></li>
     <li><a href="#library">In your own tests</a></li>
     <li><a href="#blackbox">Black box: a built app</a></li>
@@ -127,22 +127,22 @@
 
 <main id="main" class="doc">
   <h1>nsh-chaos docs</h1>
-  <p class="lede">nsh-chaos draws a scenario from a seed (network faults, lifecycle changes and user actions on virtual time), runs your app's real code through it headless under <code>nsh test</code>, and judges the run with checks every networked app should pass. A failing seed is run again, minimized and saved with a trace you can replay. Only have a build? See <a href="#blackbox">Black box</a>.</p>
+  <p class="lede">nsh-chaos generates a scenario from a seed — network faults, lifecycle changes, and user actions on virtual time — runs your app's real code headless under <code>nsh test</code>, and checks it against built-in reliability oracles. Failing seeds are verified for reproducibility, shrunk, and saved with a replayable trace. Only have a compiled build? See <a href="#blackbox">Black box</a>.</p>
 
   <section id="install">
     <h2>Install</h2>
-    <p>The command is a Rust program. It carries the TypeScript library inside, so your app needs no new dependency.</p>
+    <p><code>nsh-chaos</code> is a Rust binary that bundles the TypeScript runtime, so your app needs no extra dependencies.</p>
 <pre>cargo install --git https://github.com/NativeShellCloud/nsh-chaos nsh-chaos</pre>
-    <p>It needs NSH 0.11 on your <code>PATH</code>, or pass <code>--nsh</code> (or set <code>NSH</code>) to point at it. From a checkout, <code>cargo install --path cli</code> does the same.</p>
+    <p>Requires NSH 0.11 on your <code>PATH</code>, or point to it with <code>--nsh</code> or the <code>NSH</code> environment variable. From a local checkout, run <code>cargo install --path cli</code>.</p>
   </section>
 
   <section id="first-run">
     <h2>Your first run</h2>
     <ol>
-      <li>In your app's folder, write a starter <code>nsh-chaos.toml</code>: <code>nsh-chaos init</code> (add <code>--entry</code> if your entry isn't <code>App.tsx</code>).</li>
-      <li>List the requests your app makes under <code>[routes]</code>, with healthy answers.</li>
-      <li>Give your loading, error and ready views a <code>testID</code> and name them under <code>[probes]</code>.</li>
-      <li>Add what a user does meanwhile under <code>[[actions]]</code>.</li>
+      <li>In your app's directory, generate a starter <code>nsh-chaos.toml</code> with <code>nsh-chaos init</code> (pass <code>--entry</code> if your entry isn't <code>App.tsx</code>).</li>
+      <li>List the requests your app makes under <code>[routes]</code> with healthy responses.</li>
+      <li>Give your loading, error, and ready views a <code>testID</code> and list them under <code>[probes]</code>.</li>
+      <li>Add user interactions under <code>[[actions]]</code>.</li>
       <li>Run 100 seeds: <code>nsh-chaos run</code>. Replay a failure: <code>nsh-chaos replay .nsh-chaos/report/failures/seed-N.json</code>.</li>
     </ol>
 <pre><span class="c"># nsh-chaos.toml</span>
@@ -159,46 +159,46 @@ ready = <span class="s">"id:feed"</span>
 
 [[actions]]
 press = <span class="s">"Refresh"</span></pre>
-    <p>The repository's <code>examples/</code> folder has a feed that fails (<code>retry-storm</code>), the same feed written to pass (<code>resilient</code>), a search race found with an invariant (<code>stale-search</code>), and a screen that must survive an optional service failing (<code>partial-degrade</code>).</p>
+    <p>The repository's <code>examples/</code> directory includes a failing feed (<code>retry-storm</code>), the fixed version (<code>resilient</code>), a search race caught by an invariant (<code>stale-search</code>), and a screen that must survive an optional dependency outage (<code>partial-degrade</code>).</p>
   </section>
 
   <section id="config">
     <h2>The configuration file</h2>
-    <p><code>nsh-chaos.toml</code> sits next to the app. Its schema is <code>schema/nsh-chaos.schema.json</code> in the repository. Durations are milliseconds or strings such as <code>"15s"</code>, <code>"500ms"</code> or <code>"2m"</code>.</p>
+    <p><code>nsh-chaos.toml</code> sits in your app directory. Its JSON Schema is <code>schema/nsh-chaos.schema.json</code> in the repository. Durations accept milliseconds or strings such as <code>"15s"</code>, <code>"500ms"</code>, or <code>"2m"</code>.</p>
     <div class="table"><table>
       <thead><tr><th scope="col">Key</th><th scope="col">Default</th><th scope="col">What it sets</th></tr></thead>
       <tbody>
-        <tr><td><code>entry</code></td><td>required</td><td>The app's entry, relative to the file.</td></tr>
-        <tr><td><code>script</code></td><td>none</td><td>A module whose default export is merged over this file: route functions, invariants, custom actions. See <a href="#script">Scripts</a>.</td></tr>
-        <tr><td><code>seeds</code>, <code>seed</code></td><td>100, 1</td><td>How many scenarios, and the first seed.</td></tr>
-        <tr><td><code>jobs</code></td><td>cores, at most 8</td><td><code>nsh test</code> processes at once. Apps with native Rust modules always use one.</td></tr>
-        <tr><td><code>duration</code></td><td><code>"60s"</code></td><td>Virtual time per scenario.</td></tr>
-        <tr><td><code>recovery</code></td><td><code>"20s"</code></td><td>Calm time at the end of each scenario, with no faults.</td></tr>
-        <tr><td><code>tick</code></td><td><code>"50ms"</code></td><td>How far the clock moves between observations: the checks' time resolution.</td></tr>
-        <tr><td><code>presets</code></td><td>the core set</td><td>Which presets a scenario may draw from; <code>["*"]</code> for all that apply.</td></tr>
-        <tr><td><code>faults</code></td><td>none</td><td>Fault windows every scenario has. See <a href="#faults">Fixed faults</a>.</td></tr>
-        <tr><td><code>target</code></td><td><code>"*"</code></td><td>URL patterns preset faults apply to.</td></tr>
-        <tr><td><code>optionalTargets</code></td><td>none</td><td>URL patterns of services the main screen must survive without (recommendations, ads, telemetry).</td></tr>
-        <tr><td><code>routes</code></td><td>none</td><td>Healthy answers. See <a href="#routes">Routes</a>.</td></tr>
-        <tr><td><code>latency</code></td><td><code>[20, 150]</code></td><td>Latency of healthy answers that set no <code>delay</code>, in ms.</td></tr>
-        <tr><td><code>actions</code>, <code>actionRate</code></td><td>none, 0.3</td><td>What a user does, and how many actions a second on average. See <a href="#actions">Actions</a>.</td></tr>
-        <tr><td><code>probes</code></td><td>none</td><td>Selectors for the loading, error and ready views.</td></tr>
-        <tr><td><code>recoveryPresses</code></td><td>none</td><td>Selectors pressed once the faults stop, for apps that recover on a tap (Retry).</td></tr>
-        <tr><td><code>oracles</code></td><td>see <a href="#oracles">Oracles</a></td><td>Limits of the checks; <code>false</code> turns one off.</td></tr>
-        <tr><td><code>open</code></td><td>none</td><td>Other <code>nsh/test</code> open options: <code>storage</code>, <code>platform</code>, <code>width</code>, <code>height</code>, <code>locale</code>…</td></tr>
-        <tr><td><code>shrink</code></td><td><code>{ maxRuns = 64 }</code></td><td>How many runs minimizing may take; <code>false</code> skips it.</td></tr>
-        <tr><td><code>checkReproducible</code></td><td><code>true</code></td><td>Run a failing seed again to see whether it fails the same way.</td></tr>
-        <tr><td><code>traceAll</code></td><td><code>false</code></td><td>Write traces for passing seeds too.</td></tr>
-        <tr><td><code>handleDialogs</code></td><td>with <code>a11y-explore</code></td><td>Dismiss alert dialogs during runs.</td></tr>
-        <tr><td><code>screenshot</code></td><td>none</td><td>Save a screenshot at the first violation or at the end.</td></tr>
-        <tr><td><code>telemetry</code></td><td>none</td><td>The app's telemetry endpoint. See <a href="#telemetry">Telemetry</a>.</td></tr>
+        <tr><td><code>entry</code></td><td>required</td><td>Path to the app entry file, relative to <code>nsh-chaos.toml</code>.</td></tr>
+        <tr><td><code>script</code></td><td>none</td><td>Module whose default export merges over this file (route functions, invariants, custom actions). See <a href="#script">Scripts</a>.</td></tr>
+        <tr><td><code>seeds</code>, <code>seed</code></td><td>100, 1</td><td>Number of scenarios to run, and the starting seed.</td></tr>
+        <tr><td><code>jobs</code></td><td>cores, at most 8</td><td>Concurrent <code>nsh test</code> processes. Apps with native Rust modules always run with 1.</td></tr>
+        <tr><td><code>duration</code></td><td><code>"60s"</code></td><td>Virtual duration per scenario.</td></tr>
+        <tr><td><code>recovery</code></td><td><code>"20s"</code></td><td>Calm recovery window with no faults at the end of each scenario.</td></tr>
+        <tr><td><code>tick</code></td><td><code>"50ms"</code></td><td>Clock step between observations (the time resolution of checks).</td></tr>
+        <tr><td><code>presets</code></td><td>the core set</td><td>Presets a scenario may draw from; use <code>["*"]</code> for all applicable presets.</td></tr>
+        <tr><td><code>faults</code></td><td>none</td><td>Fixed fault windows included in every scenario. See <a href="#faults">Fixed faults</a>.</td></tr>
+        <tr><td><code>target</code></td><td><code>"*"</code></td><td>URL patterns that preset faults apply to.</td></tr>
+        <tr><td><code>optionalTargets</code></td><td>none</td><td>URL patterns for optional services the main screen must survive without (recommendations, ads, telemetry).</td></tr>
+        <tr><td><code>routes</code></td><td>none</td><td>Healthy stub responses. See <a href="#routes">Routes</a>.</td></tr>
+        <tr><td><code>latency</code></td><td><code>[20, 150]</code></td><td>Default latency range in ms for healthy responses without a <code>delay</code>.</td></tr>
+        <tr><td><code>actions</code>, <code>actionRate</code></td><td>none, 0.3</td><td>User actions to run, and average actions per second. See <a href="#actions">Actions</a>.</td></tr>
+        <tr><td><code>probes</code></td><td>none</td><td>Selectors for loading, error, and ready views.</td></tr>
+        <tr><td><code>recoveryPresses</code></td><td>none</td><td>Selectors pressed once faults stop, for apps that recover on a tap (such as Retry).</td></tr>
+        <tr><td><code>oracles</code></td><td>see <a href="#oracles">Oracles</a></td><td>Check thresholds; set an oracle to <code>false</code> to disable it.</td></tr>
+        <tr><td><code>open</code></td><td>none</td><td>Additional <code>nsh/test</code> open options: <code>storage</code>, <code>platform</code>, <code>width</code>, <code>height</code>, <code>locale</code>, etc.</td></tr>
+        <tr><td><code>shrink</code></td><td><code>{ maxRuns = 64 }</code></td><td>Maximum runs spent shrinking a failure; <code>false</code> disables shrinking.</td></tr>
+        <tr><td><code>checkReproducible</code></td><td><code>true</code></td><td>Re-run each failing seed to verify it fails the same way.</td></tr>
+        <tr><td><code>traceAll</code></td><td><code>false</code></td><td>Write traces for passing seeds as well as failures.</td></tr>
+        <tr><td><code>handleDialogs</code></td><td>with <code>a11y-explore</code></td><td>Automatically dismiss alert dialogs during runs.</td></tr>
+        <tr><td><code>screenshot</code></td><td>none</td><td>Save a screenshot at the first violation or at the end of the run.</td></tr>
+        <tr><td><code>telemetry</code></td><td>none</td><td>App telemetry endpoint for observability checks. See <a href="#telemetry">Telemetry</a>.</td></tr>
       </tbody>
     </table></div>
   </section>
 
   <section id="routes">
     <h2>Routes</h2>
-    <p>A route answers requests that match <code>"&lt;METHOD&gt; &lt;URL&gt;"</code>. A bare URL means <code>GET</code>, and <code>*</code> matches any text. The first matching route, in file order, answers. A request no route matches fails and is counted as unrouted in the report.</p>
+    <p>Routes match <code>"&lt;METHOD&gt; &lt;URL&gt;"</code> (a bare URL implies <code>GET</code>, and <code>*</code> matches any text). The first matching route in file order responds. Unmatched requests fail and are counted as unrouted in the report.</p>
 <pre>[routes.<span class="s">"GET https://api.example.com/feed"</span>]
 body = [{ id = 1, title = <span class="s">"Hello"</span> }]
 
@@ -210,26 +210,26 @@ delay = 300
 
 [routes.<span class="s">"GET https://cdn.example.com/*"</span>]
 status = 404</pre>
-    <p>An answer is an <code>nsh/test</code> stub response: <code>status</code>, <code>headers</code>, <code>body</code>, <code>delay</code> (ms), <code>error</code> (the request fails with this message), <code>parts</code> (a body sent in chunks) and <code>open</code> (the body never ends). To answer from the request itself (its query, its body), write a route function in a <a href="#script">script</a>.</p>
+    <p>Each route defines an <code>nsh/test</code> stub response: <code>status</code>, <code>headers</code>, <code>body</code>, <code>delay</code> (ms), <code>error</code> (fails the request with this message), <code>parts</code> (chunked body), and <code>open</code> (unclosed stream). To compute a response from the request query or body, write a route function in a <a href="#script">script</a>.</p>
   </section>
 
   <section id="probes">
     <h2>Probes</h2>
-    <p>Probes tell nsh-chaos what the screen shows. Each is an <code>nsh/test</code> selector: <code>id:&lt;testID&gt;</code>, <code>label:&lt;accessibilityLabel&gt;</code>, <code>text:&lt;text&gt;</code>, or a bare string (tried as a test ID, then a label, then a text).</p>
+    <p>Probes tell nsh-chaos what state the screen is in. Each value is an <code>nsh/test</code> selector: <code>id:&lt;testID&gt;</code>, <code>label:&lt;accessibilityLabel&gt;</code>, <code>text:&lt;text&gt;</code>, or a bare string (matched as test ID, then label, then text).</p>
     <div class="table"><table>
       <thead><tr><th scope="col">Probe</th><th scope="col">Used by</th></tr></thead>
       <tbody>
-        <tr><td><code>loading</code></td><td><code>loading-timeout</code>, <code>recovery</code>. Without it, <code>loading-timeout</code> still runs when a view reports <code>accessibilityState.busy</code>.</td></tr>
+        <tr><td><code>loading</code></td><td><code>loading-timeout</code>, <code>recovery</code>. Even without it, <code>loading-timeout</code> watches views with <code>accessibilityState.busy</code>.</td></tr>
         <tr><td><code>error</code></td><td><code>recovery</code>, <code>dependency-isolation</code>.</td></tr>
-        <tr><td><code>ready</code></td><td><code>recovery</code>: the app is back once this shows.</td></tr>
+        <tr><td><code>ready</code></td><td><code>recovery</code>: the app has recovered once this view is visible.</td></tr>
       </tbody>
     </table></div>
-    <div class="aside"><p>A check that needs a probe you haven't set reports "not evaluated" in the summary. It never passes silently.</p></div>
+    <div class="aside"><p>A check that depends on an unset probe reports "not evaluated" in the summary instead of passing silently.</p></div>
   </section>
 
   <section id="actions">
     <h2>Actions</h2>
-    <p>Actions are what a user does while faults happen. A scenario draws them at random times, about <code>actionRate</code> a second (0.3 by default). <code>weight</code> makes one more likely than the others.</p>
+    <p>Actions simulate user input during faults. Each scenario schedules them at random times averaging <code>actionRate</code> per second (0.3 by default); <code>weight</code> adjusts relative frequency.</p>
 <pre>[[actions]]
 press = <span class="s">"Refresh"</span>
 weight = 2
@@ -244,53 +244,53 @@ distance = 600</pre>
     <div class="table"><table>
       <thead><tr><th scope="col">Action</th><th scope="col">What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>press</code></td><td>Presses the view a selector finds.</td></tr>
-        <tr><td><code>type</code> + <code>text</code></td><td>Clears an input and types a text, or one picked from a list.</td></tr>
-        <tr><td><code>scroll</code> + <code>distance</code></td><td>Scrolls a view.</td></tr>
-        <tr><td><code>back = true</code></td><td>Goes back, as the system back button does.</td></tr>
+        <tr><td><code>press</code></td><td>Presses the view matched by the selector.</td></tr>
+        <tr><td><code>type</code> + <code>text</code></td><td>Clears an input and types a string, or picks one from a list.</td></tr>
+        <tr><td><code>scroll</code> + <code>distance</code></td><td>Scrolls a view by the given distance.</td></tr>
+        <tr><td><code>back = true</code></td><td>Navigates back, matching the system back button.</td></tr>
         <tr><td><code>host</code> + <code>data</code></td><td>Sends a host event to the app.</td></tr>
-        <tr><td><code>lifecycle = "cycle"</code></td><td>Sends the app to the background and back.</td></tr>
-        <tr><td><code>explore = true</code></td><td>Picks a control from the accessibility tree and uses it.</td></tr>
-        <tr><td><code>viewport</code></td><td>Resizes the window to one of a list of sizes.</td></tr>
-        <tr><td><code>colorScheme = "toggle"</code></td><td>Switches between dark and light.</td></tr>
-        <tr><td><code>custom</code> + <code>run</code></td><td>Anything else, written in a <a href="#script">script</a>.</td></tr>
+        <tr><td><code>lifecycle = "cycle"</code></td><td>Backgrounds the app and brings it back to the foreground.</td></tr>
+        <tr><td><code>explore = true</code></td><td>Picks a control from the accessibility tree and interacts with it.</td></tr>
+        <tr><td><code>viewport</code></td><td>Resizes the window to one of the configured dimensions.</td></tr>
+        <tr><td><code>colorScheme = "toggle"</code></td><td>Toggles between dark and light mode.</td></tr>
+        <tr><td><code>custom</code> + <code>run</code></td><td>Custom action implemented in a <a href="#script">script</a>.</td></tr>
       </tbody>
     </table></div>
-    <p>An action whose target isn't on screen is skipped, and the trace says so. Requests made in the step a user action was taken in are marked as caused by it, and don't count as retries.</p>
+    <p>If an action's target isn't on screen, it is skipped and recorded in the trace. Requests triggered during a user action's clock step are attributed to that action and do not count as retries.</p>
   </section>
 
   <section id="presets">
     <h2>Presets</h2>
-    <p>A scenario draws a random subset of the presets you allow (all except <code>route-churn</code> when there are no actions). Two in five fault windows start at 0 s, so faults also hit the requests an app makes as it opens. The last <code>recovery</code> of each scenario has no faults. <code>nsh-chaos presets</code> lists them.</p>
+    <p>Each scenario draws a random subset of allowed presets (all core presets except <code>route-churn</code> when no actions are configured). Forty percent of fault windows start at 0 s so faults also hit startup requests. The final <code>recovery</code> window has no faults. Run <code>nsh-chaos presets</code> to list them.</p>
     <div class="table"><table>
       <thead><tr><th scope="col">Preset</th><th scope="col">Faults</th></tr></thead>
       <tbody>
-        <tr><td><code>flaky-network</code></td><td>Connection resets on about 20% of requests and slow answers (0.3–3 s) on about 40%, for most of the run.</td></tr>
-        <tr><td><code>upstream-503-storm</code></td><td>503 on about 90% of requests for 10–30 s, then 429 with <code>Retry-After</code> for a while.</td></tr>
-        <tr><td><code>slow-loris</code></td><td>For 10–30 s, half the requests never answer and the others take 5–20 s.</td></tr>
-        <tr><td><code>outage</code></td><td>Offline for 5–20 s: the network state reports none and every request fails.</td></tr>
-        <tr><td><code>lifecycle</code></td><td>The app goes to the background and back, 1–3 times.</td></tr>
-        <tr><td><code>route-churn</code></td><td>The user acts four times as often as <code>actionRate</code>, while requests are in flight.</td></tr>
-        <tr><td><code>corrupt-data</code></td><td>200s with missing or null fields, empty bodies, truncated JSON, or GraphQL partial errors.</td></tr>
-        <tr><td><code>stream-stall</code></td><td>Bodies arrive in slow chunks, and half stall partway.</td></tr>
-        <tr><td><code>optional-outage</code></td><td><code>optionalTargets</code> fail, hang or send damaged data for the whole run. On by default when <code>optionalTargets</code> is set.</td></tr>
-        <tr><td><code>clock-skew</code></td><td>The wall clock jumps backward or forward.</td></tr>
-        <tr><td><code>sleep-wake</code></td><td>The device sleeps and wakes.</td></tr>
-        <tr><td><code>image-outage</code></td><td>Remote images fail to load.</td></tr>
-        <tr><td><code>env-churn</code></td><td>The window resizes and rotates; dark and light mode switch.</td></tr>
-        <tr><td><code>a11y-explore</code></td><td>Presses controls, types into and submits inputs, scrolls and goes back, found from the accessibility tree.</td></tr>
-        <tr><td><code>storage-corrupt</code></td><td>Damages <code>open.storage</code> entries before the app starts: broken JSON, empty, truncated, wrong type, null fields. Part of <code>["*"]</code> when <code>open.storage</code> is set.</td></tr>
-        <tr><td><code>ws-disconnect-storm</code></td><td>Drops WebSockets (1006) and refuses 70–90% of reconnects for 10–25 s. On with <code>wsRoutes</code>.</td></tr>
-        <tr><td><code>ws-frame-chaos</code></td><td>Frames arrive 0.1–1.5 s late, out of order, dropped (about 15%) or corrupted (about 10%). On with <code>wsRoutes</code>.</td></tr>
-        <tr><td><code>ws-blackhole</code></td><td>A socket goes silent for 15–30 s without closing, and pings go unanswered. On with <code>wsRoutes</code>.</td></tr>
+        <tr><td><code>flaky-network</code></td><td>Resets ~20% of requests and delays ~40% by 0.3–3 s for most of the run.</td></tr>
+        <tr><td><code>upstream-503-storm</code></td><td>Returns 503 on ~90% of requests for 10–30 s, followed by 429 responses with <code>Retry-After</code>.</td></tr>
+        <tr><td><code>slow-loris</code></td><td>For 10–30 s, half of requests never respond and the rest take 5–20 s.</td></tr>
+        <tr><td><code>outage</code></td><td>Offline for 5–20 s: network state reports none and all requests fail.</td></tr>
+        <tr><td><code>lifecycle</code></td><td>Backgrounds and foregrounds the app 1–3 times.</td></tr>
+        <tr><td><code>route-churn</code></td><td>Runs user actions at 4× <code>actionRate</code> while requests are in flight.</td></tr>
+        <tr><td><code>corrupt-data</code></td><td>Returns 200s with missing or null fields, empty bodies, truncated JSON, or GraphQL partial errors.</td></tr>
+        <tr><td><code>stream-stall</code></td><td>Delivers bodies in slow chunks; half stall partway.</td></tr>
+        <tr><td><code>optional-outage</code></td><td>Causes <code>optionalTargets</code> to fail, hang, or return corrupt data for the entire run. Enabled by default when <code>optionalTargets</code> is set.</td></tr>
+        <tr><td><code>clock-skew</code></td><td>Jumps the wall clock backward or forward.</td></tr>
+        <tr><td><code>sleep-wake</code></td><td>Puts the device to sleep and wakes it.</td></tr>
+        <tr><td><code>image-outage</code></td><td>Fails remote image loads.</td></tr>
+        <tr><td><code>env-churn</code></td><td>Resizes and rotates the window, and toggles dark and light mode.</td></tr>
+        <tr><td><code>a11y-explore</code></td><td>Presses controls, types into and submits inputs, scrolls, and navigates back via the accessibility tree.</td></tr>
+        <tr><td><code>storage-corrupt</code></td><td>Corrupts <code>open.storage</code> entries before startup (broken JSON, empty, truncated, wrong type, null fields). Included in <code>["*"]</code> when <code>open.storage</code> is set.</td></tr>
+        <tr><td><code>ws-disconnect-storm</code></td><td>Drops WebSockets (1006) and refuses 70–90% of reconnects for 10–25 s. Enabled when <code>wsRoutes</code> is set.</td></tr>
+        <tr><td><code>ws-frame-chaos</code></td><td>Delays frames by 0.1–1.5 s, reorders them, drops ~15%, or corrupts ~10%. Enabled when <code>wsRoutes</code> is set.</td></tr>
+        <tr><td><code>ws-blackhole</code></td><td>Silences a socket for 15–30 s without closing it, leaving pings unanswered. Enabled when <code>wsRoutes</code> is set.</td></tr>
       </tbody>
     </table></div>
-    <p>To run a few presets only, set <code>presets = ["outage", "slow-loris"]</code>, or pass <code>--preset outage,slow-loris</code> to <code>run</code>.</p>
+    <p>To restrict presets, set <code>presets = ["outage", "slow-loris"]</code> or pass <code>--preset outage,slow-loris</code> to <code>nsh-chaos run</code>.</p>
   </section>
 
   <section id="faults">
     <h2>Fixed faults</h2>
-    <p>A fault every scenario must have goes in <code>[[faults]]</code>: a window, the requests it matches, the share of them it hits, and the fault.</p>
+    <p>Define faults that run in every scenario under <code>[[faults]]</code>: a time window, request matcher, probability <code>p</code>, and fault payload.</p>
 <pre>[[faults]]
 start = <span class="s">"5s"</span>
 end = <span class="s">"15s"</span>
@@ -300,52 +300,52 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     <div class="table"><table>
       <thead><tr><th scope="col">Kind</th><th scope="col">Fields</th><th scope="col">What the app sees</th></tr></thead>
       <tbody>
-        <tr><td><code>status</code></td><td><code>status</code>, <code>retryAfter</code> (s), <code>delay</code></td><td>An answer with that status.</td></tr>
-        <tr><td><code>error</code></td><td><code>message</code>, <code>delay</code></td><td>The request fails, as a reset connection does.</td></tr>
-        <tr><td><code>latency</code></td><td><code>delay</code></td><td>The healthy answer, late.</td></tr>
-        <tr><td><code>hang</code></td><td></td><td>No answer, ever.</td></tr>
-        <tr><td><code>offline</code></td><td></td><td>The network state is none, and requests fail.</td></tr>
-        <tr><td><code>corrupt</code></td><td><code>mode</code>: <code>partial</code>, <code>empty</code>, <code>truncate</code>, <code>graphql-partial</code></td><td>A 200 with damaged data.</td></tr>
-        <tr><td><code>stream</code></td><td><code>chunks</code>, <code>chunkDelay</code>, <code>stall</code></td><td>The body in slow chunks, maybe never finished.</td></tr>
-        <tr><td><code>module</code></td><td><code>module</code>, <code>export</code>, <code>error</code>, <code>delay</code></td><td>A native module call fails.</td></tr>
-        <tr><td><code>storage</code></td><td><code>key</code>, <code>mode</code>, <code>value</code></td><td>A saved entry is damaged before the app starts.</td></tr>
-        <tr><td><code>ws</code></td><td><code>action</code>, <code>direction</code>, <code>code</code>, <code>delay</code>…</td><td>A WebSocket drops, refuses, delays, reorders, corrupts or goes silent.</td></tr>
+        <tr><td><code>status</code></td><td><code>status</code>, <code>retryAfter</code> (s), <code>delay</code></td><td>Returns a response with that HTTP status.</td></tr>
+        <tr><td><code>error</code></td><td><code>message</code>, <code>delay</code></td><td>Fails the request, like a reset connection.</td></tr>
+        <tr><td><code>latency</code></td><td><code>delay</code></td><td>Delays the healthy response.</td></tr>
+        <tr><td><code>hang</code></td><td></td><td>Never responds.</td></tr>
+        <tr><td><code>offline</code></td><td></td><td>Sets network state to none and fails all requests.</td></tr>
+        <tr><td><code>corrupt</code></td><td><code>mode</code>: <code>partial</code>, <code>empty</code>, <code>truncate</code>, <code>graphql-partial</code></td><td>Returns 200 with corrupt data.</td></tr>
+        <tr><td><code>stream</code></td><td><code>chunks</code>, <code>chunkDelay</code>, <code>stall</code></td><td>Sends the body in slow chunks, optionally stalling partway.</td></tr>
+        <tr><td><code>module</code></td><td><code>module</code>, <code>export</code>, <code>error</code>, <code>delay</code></td><td>Fails a native module call.</td></tr>
+        <tr><td><code>storage</code></td><td><code>key</code>, <code>mode</code>, <code>value</code></td><td>Corrupts a stored entry before the app starts.</td></tr>
+        <tr><td><code>ws</code></td><td><code>action</code>, <code>direction</code>, <code>code</code>, <code>delay</code>…</td><td>Drops, refuses, delays, reorders, corrupts, or silences a WebSocket.</td></tr>
       </tbody>
     </table></div>
-    <p><code>delay</code> fields are <code>[min, max]</code> in ms. Which request meets a fault is a hash of the seed, the fault window, the endpoint and the request's position on it, so removing an unrelated step while minimizing doesn't reshuffle the rest.</p>
+    <p><code>delay</code> fields take <code>[min, max]</code> in ms. Fault assignment is hashed from the seed, fault window, endpoint, and request index on that endpoint, so dropping an unrelated step while shrinking does not reshuffle remaining faults.</p>
   </section>
 
   <section id="oracles">
     <h2>Oracles</h2>
-    <p>Oracles are the checks a run must pass. Each limit is set under <code>[oracles]</code>; <code>false</code> turns a check off. Times are virtual time.</p>
+    <p>Oracles are the checks every run must pass. Configure thresholds under <code>[oracles]</code>, or set an oracle to <code>false</code> to disable it. All durations use virtual time.</p>
     <div class="table"><table>
       <thead><tr><th scope="col">Oracle</th><th scope="col">Setting (default)</th><th scope="col">Fails when</th></tr></thead>
       <tbody>
-        <tr><td><code>endpoint-rate</code></td><td><code>maxEndpointRate</code> (10)</td><td>More requests than this to one endpoint (method and URL without its query) in any second.</td></tr>
-        <tr><td><code>total-rate</code></td><td><code>maxTotalRate</code> (30)</td><td>More requests than this in all, in any second.</td></tr>
-        <tr><td><code>retry-backoff</code></td><td><code>backoff</code>: <code>minStreak</code> 3, <code>minGap</code> 200 ms, <code>growth</code> 1.5, <code>cap</code> 5 s</td><td>While an endpoint keeps failing, the median wait before a retry is under <code>minGap</code>, or waits don't grow by <code>growth</code> over the first six retries. Waits of <code>cap</code> or more need not grow.</td></tr>
-        <tr><td><code>max-inflight</code></td><td><code>maxInflight</code> (8)</td><td>More requests than this waiting for an answer at once.</td></tr>
-        <tr><td><code>loading-timeout</code></td><td><code>maxLoading</code> (15 s)</td><td>The loading probe, or a busy view, shows this long without a break.</td></tr>
-        <tr><td><code>blank-screen</code></td><td><code>maxBlank</code> (5 s)</td><td>No text on screen this long. It sees text, not pixels: turn it off for apps that draw only on a canvas.</td></tr>
-        <tr><td><code>recovery</code></td><td><code>recoverWithin</code> (10 s)</td><td>The app isn't back (ready shows, or neither loading nor error) this long after the faults stop.</td></tr>
-        <tr><td><code>app-crash</code></td><td><code>appErrors</code> (true)</td><td>An uncaught exception.</td></tr>
-        <tr><td><code>unhandled-rejection</code></td><td><code>unhandledRejections</code> (true)</td><td>A promise rejection nobody handled. The command sees these; plain <code>nsh test</code> can't.</td></tr>
+        <tr><td><code>endpoint-rate</code></td><td><code>maxEndpointRate</code> (10)</td><td>Requests to one endpoint (method + URL path, ignoring query) exceed this count in any second.</td></tr>
+        <tr><td><code>total-rate</code></td><td><code>maxTotalRate</code> (30)</td><td>Total requests across all endpoints exceed this count in any second.</td></tr>
+        <tr><td><code>retry-backoff</code></td><td><code>backoff</code>: <code>minStreak</code> 3, <code>minGap</code> 200 ms, <code>growth</code> 1.5, <code>cap</code> 5 s</td><td>While an endpoint keeps failing, median retry delay is below <code>minGap</code>, or delays fail to grow by <code>growth</code> over the first six retries. Delays at or above <code>cap</code> need not grow.</td></tr>
+        <tr><td><code>max-inflight</code></td><td><code>maxInflight</code> (8)</td><td>More than this many requests are in flight at once.</td></tr>
+        <tr><td><code>loading-timeout</code></td><td><code>maxLoading</code> (15 s)</td><td>The loading probe or a busy view remains visible continuously for this long.</td></tr>
+        <tr><td><code>blank-screen</code></td><td><code>maxBlank</code> (5 s)</td><td>No text appears on screen for this long. Inspects text rather than pixels; disable for canvas-only apps.</td></tr>
+        <tr><td><code>recovery</code></td><td><code>recoverWithin</code> (10 s)</td><td>The app fails to recover (<code>ready</code> visible, or neither <code>loading</code> nor <code>error</code>) within this duration after faults stop.</td></tr>
+        <tr><td><code>app-crash</code></td><td><code>appErrors</code> (true)</td><td>An uncaught exception occurs.</td></tr>
+        <tr><td><code>unhandled-rejection</code></td><td><code>unhandledRejections</code> (true)</td><td>An unhandled promise rejection occurs. Caught by <code>nsh-chaos</code>; plain <code>nsh test</code> does not detect these.</td></tr>
         <tr><td><code>event-loop-stall</code></td><td></td><td>JavaScript blocks the event loop past NSH's 2 s budget.</td></tr>
-        <tr><td><code>render-storm</code></td><td><code>maxCommitRate</code> (120)</td><td>More commits than this in any second. The commits of a user action's own step don't count.</td></tr>
-        <tr><td><code>layout-thrash</code></td><td><code>maxLayoutRate</code> (2,000)</td><td>More repeated layouts than this in any second. A big screen mounting once doesn't count.</td></tr>
-        <tr><td><code>dependency-isolation</code></td><td><code>dependencyIsolation</code> (on with <code>optionalTargets</code>)</td><td>The error probe shows while only optional services are failing.</td></tr>
-        <tr><td><code>ws-reconnect-storm</code></td><td><code>maxWsConnectRate</code> (5)</td><td>More WebSocket connects than this to one URL in any second.</td></tr>
-        <tr><td><code>ws-reconnect-backoff</code></td><td><code>wsBackoff</code> (as <code>backoff</code>)</td><td>Reconnects that don't wait longer while handshakes fail.</td></tr>
+        <tr><td><code>render-storm</code></td><td><code>maxCommitRate</code> (120)</td><td>Commits exceed this count in any second. Commits during a user action's own clock step are excluded.</td></tr>
+        <tr><td><code>layout-thrash</code></td><td><code>maxLayoutRate</code> (2,000)</td><td>Repeated layouts exceed this count in any second. Initial mount of a large screen is excluded.</td></tr>
+        <tr><td><code>dependency-isolation</code></td><td><code>dependencyIsolation</code> (on with <code>optionalTargets</code>)</td><td>The error probe appears while only optional services are failing.</td></tr>
+        <tr><td><code>ws-reconnect-storm</code></td><td><code>maxWsConnectRate</code> (5)</td><td>WebSocket connection attempts to one URL exceed this count in any second.</td></tr>
+        <tr><td><code>ws-reconnect-backoff</code></td><td><code>wsBackoff</code> (as <code>backoff</code>)</td><td>WebSocket reconnects fail to back off while handshakes keep failing.</td></tr>
         <tr><td><code>telemetry-*</code></td><td><code>telemetry</code></td><td>See <a href="#telemetry">Telemetry</a>.</td></tr>
-        <tr><td><code>invariant:&lt;name&gt;</code></td><td><code>script</code></td><td>Your invariant returns a message.</td></tr>
+        <tr><td><code>invariant:&lt;name&gt;</code></td><td><code>script</code></td><td>Your invariant returns a failure message.</td></tr>
       </tbody>
     </table></div>
-    <p>Every time-based check allows one clock step (50 ms) of slack. See <a href="#determinism">Determinism</a> for why.</p>
+    <p>Every time-based check allows one clock step (50 ms) of slack. See <a href="#determinism">Determinism</a>.</p>
   </section>
 
   <section id="script">
     <h2>Scripts and invariants</h2>
-    <p>What TOML can't say goes in a module named by <code>script = "chaos.ts"</code>. Its default export is merged over the TOML: route functions that answer from the request, invariants, and custom actions.</p>
+    <p>Dynamic configuration that TOML cannot express goes in a module referenced by <code>script = "chaos.ts"</code>. Its default export merges over the TOML config with request-aware route functions, invariants, and custom actions.</p>
 <pre><span class="k">import type</span> { ChaosConfig } <span class="k">from</span> <span class="s">"nsh-chaos"</span>; <span class="c">// types only: erased when bundled</span>
 
 <span class="k">export default</span> {
@@ -375,69 +375,69 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     },
   }],
 } <span class="k">satisfies</span> Partial&lt;ChaosConfig&gt;;</pre>
-    <p><code>requests</code> is the run's request log so far: each entry has its time <code>t</code>, <code>method</code>, <code>url</code>, <code>status</code>, <code>error</code>, the faults it met and <code>end</code> (when its answer arrives, or <code>null</code> while it hangs). <code>app</code> is the <code>nsh/test</code> app: <code>texts()</code>, <code>value()</code>, <code>shows()</code>, <code>accessibility()</code>, <code>storage()</code> and the rest.</p>
-    <div class="aside"><p>Wait until requests are answered before comparing, as above. While an answer is on its way, the screen is allowed to be behind.</p></div>
+    <p><code>requests</code> holds the request log so far: each entry includes start time <code>t</code>, <code>method</code>, <code>url</code>, <code>status</code>, <code>error</code>, matched faults, and <code>end</code> (response arrival time, or <code>null</code> while hanging). <code>app</code> is the <code>nsh/test</code> handle: <code>texts()</code>, <code>value()</code>, <code>shows()</code>, <code>accessibility()</code>, <code>storage()</code>, and related helpers.</p>
+    <div class="aside"><p>Wait until in-flight requests finish before asserting UI state, as shown above. While a response is still in flight, the screen is allowed to lag.</p></div>
   </section>
 
   <section id="cli">
-    <h2>The command</h2>
+    <h2>CLI reference</h2>
     <h3><code>nsh-chaos run [DIR]</code></h3>
-    <p>Runs seeded scenarios against the app in <code>DIR</code> (default: the current folder) and reports the violations.</p>
+    <p>Runs seeded scenarios against the app in <code>DIR</code> (default: current directory) and reports violations.</p>
     <div class="table"><table>
       <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>-n, --seeds N</code></td><td>How many seeds (config <code>seeds</code>, else 100).</td></tr>
-        <tr><td><code>--seed N</code></td><td>The first seed (config <code>seed</code>, else 1).</td></tr>
-        <tr><td><code>--preset a,b</code></td><td>Only these presets.</td></tr>
-        <tr><td><code>-j, --jobs N</code></td><td><code>nsh test</code> processes at once, each with a share of the seeds.</td></tr>
-        <tr><td><code>--config FILE</code></td><td>Another configuration file.</td></tr>
-        <tr><td><code>--out DIR</code></td><td>Where the report goes (default <code>.nsh-chaos/report</code>).</td></tr>
-        <tr><td><code>--junit FILE</code>, <code>--sarif FILE</code></td><td>Also write JUnit XML, or SARIF 2.1.0 for GitHub code scanning.</td></tr>
-        <tr><td><code>--guided</code></td><td>Coverage-guided: mutate scenarios that reach new screen transitions or request outcomes. One job by default, since with <code>-j N</code> the scenarios depend on N.</td></tr>
-        <tr><td><code>--mutate-ratio R</code></td><td>Share of guided runs that mutate a kept scenario (0.7).</td></tr>
-        <tr><td><code>--no-shrink</code></td><td>Don't minimize failures.</td></tr>
-        <tr><td><code>--save-baseline FILE</code>, <code>--baseline FILE</code></td><td>Save this run's metrics, or compare with saved ones and warn when one gets worse.</td></tr>
-        <tr><td><code>--baseline-tolerance X</code></td><td>How much worse a metric may get before a warning (1.5: 50% worse).</td></tr>
-        <tr><td><code>--fail-on-regression</code></td><td>Fail the run when the baseline comparison warns.</td></tr>
-        <tr><td><code>--nsh PATH</code></td><td>The <code>nsh</code> to use.</td></tr>
-        <tr><td><code>-v, --verbose</code>, <code>--keep</code></td><td>Show <code>nsh test</code>'s output; keep the generated runner files.</td></tr>
+        <tr><td><code>-n, --seeds N</code></td><td>Number of seeds to run (defaults to config <code>seeds</code>, or 100).</td></tr>
+        <tr><td><code>--seed N</code></td><td>Starting seed (defaults to config <code>seed</code>, or 1).</td></tr>
+        <tr><td><code>--preset a,b</code></td><td>Restrict scenarios to these presets.</td></tr>
+        <tr><td><code>-j, --jobs N</code></td><td>Concurrent <code>nsh test</code> processes, splitting seeds across workers.</td></tr>
+        <tr><td><code>--config FILE</code></td><td>Path to an alternate configuration file.</td></tr>
+        <tr><td><code>--out DIR</code></td><td>Report output directory (default <code>.nsh-chaos/report</code>).</td></tr>
+        <tr><td><code>--junit FILE</code>, <code>--sarif FILE</code></td><td>Write JUnit XML or SARIF 2.1.0 for GitHub code scanning.</td></tr>
+        <tr><td><code>--guided</code></td><td>Coverage-guided mode: mutates scenarios that reach new screen transitions or request outcomes. Defaults to 1 job because <code>-j N</code> changes scheduling.</td></tr>
+        <tr><td><code>--mutate-ratio R</code></td><td>Share of guided runs that mutate a saved scenario (default 0.7).</td></tr>
+        <tr><td><code>--no-shrink</code></td><td>Skip shrinking failures.</td></tr>
+        <tr><td><code>--save-baseline FILE</code>, <code>--baseline FILE</code></td><td>Save run metrics as a baseline, or compare against a saved baseline and warn on regressions.</td></tr>
+        <tr><td><code>--baseline-tolerance X</code></td><td>Regression factor before warning (default 1.5, i.e. 50% worse).</td></tr>
+        <tr><td><code>--fail-on-regression</code></td><td>Exit non-zero when a baseline comparison warns.</td></tr>
+        <tr><td><code>--nsh PATH</code></td><td>Path to the <code>nsh</code> binary.</td></tr>
+        <tr><td><code>-v, --verbose</code>, <code>--keep</code></td><td>Show raw <code>nsh test</code> output; keep generated runner files.</td></tr>
       </tbody>
     </table></div>
     <h3><code>nsh-chaos replay FILE</code></h3>
-    <p>Runs the scenario in a failure file again (its minimized form) and prints its timeline. It exits 1 when it fails again.</p>
+    <p>Replays the minimized scenario from a failure file and prints its timeline. Exits 1 if it still fails.</p>
     <div class="table"><table>
       <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>--full</code></td><td>Replay the scenario as the seed drew it.</td></tr>
-        <tr><td><code>--target T</code></td><td>Replay on a real NSH host: <code>windows</code>, <code>macos</code>, <code>linux</code>, <code>web</code>, <code>ios</code>, <code>android</code>, <code>tui</code>.</td></tr>
+        <tr><td><code>--full</code></td><td>Replay the original unshrunk scenario drawn from the seed.</td></tr>
+        <tr><td><code>--target T</code></td><td>Replay on a real NSH host: <code>windows</code>, <code>macos</code>, <code>linux</code>, <code>web</code>, <code>ios</code>, <code>android</code>, or <code>tui</code>.</td></tr>
         <tr><td><code>--screenshot FILE</code></td><td>With <code>--target</code>, save a screenshot at the first violation or at the end.</td></tr>
-        <tr><td><code>--limit N</code></td><td>The most timeline lines to print (200).</td></tr>
-        <tr><td><code>--config FILE</code></td><td>A configuration other than the one saved in the failure file.</td></tr>
+        <tr><td><code>--limit N</code></td><td>Maximum timeline lines to print (default 200).</td></tr>
+        <tr><td><code>--config FILE</code></td><td>Override the configuration file recorded in the failure file.</td></tr>
       </tbody>
     </table></div>
     <h3><code>nsh-chaos init [DIR]</code> and <code>nsh-chaos presets</code></h3>
-    <p><code>init</code> writes a starter <code>nsh-chaos.toml</code> (<code>--entry</code> to name the entry). <code>presets</code> lists the presets.</p>
+    <p><code>init</code> creates a starter <code>nsh-chaos.toml</code> (pass <code>--entry</code> to specify the entry file). <code>presets</code> lists all built-in presets.</p>
     <h3><code>nsh-chaos blackbox APP</code></h3>
-    <p>Runs a built app through connection faults, with no source. See <a href="#blackbox">Black box</a>.</p>
+    <p>Runs a compiled app through connection faults without source code. See <a href="#blackbox">Black box</a>.</p>
   </section>
 
   <section id="reports">
     <h2>Reports and CI</h2>
-    <p><code>run</code> writes to <code>.nsh-chaos/report/</code>, or to <code>--out</code>:</p>
+    <p><code>nsh-chaos run</code> writes output to <code>.nsh-chaos/report/</code> (or <code>--out</code>):</p>
     <ul>
-      <li><code>report.json</code>: totals, a resiliency score overall and per preset, a four-part scorecard (resilience, recovery, detection, isolation), coverage, violations by oracle, p50, p95 and max of each metric over the seeds, and every seed's metrics.</li>
-      <li><code>failures/seed-N.json</code>: the scenario as drawn, its minimized form and the violations. This is what <code>replay</code> reads.</li>
-      <li><code>traces/seed-N.jsonl</code> and <code>.min.jsonl</code>: every event of the run, one JSON object a line (schema: <code>schema/trace.schema.json</code>).</li>
+      <li><code>report.json</code>: totals, overall and per-preset resiliency scores, a four-part scorecard (resilience, recovery, detection, isolation), coverage, violations by oracle, p50/p95/max metrics across seeds, and per-seed metrics.</li>
+      <li><code>failures/seed-N.json</code>: the original scenario, its shrunk form, and recorded violations. Passed directly to <code>nsh-chaos replay</code>.</li>
+      <li><code>traces/seed-N.jsonl</code> and <code>.min.jsonl</code>: every event in the run, one JSON object per line (schema: <code>schema/trace.schema.json</code>).</li>
     </ul>
-    <p>Exit codes: <strong>0</strong> all passed, <strong>1</strong> a violation (or a regression with <code>--fail-on-regression</code>), <strong>2</strong> a configuration or run error.</p>
+    <p>Exit codes: <strong>0</strong> all seeds passed, <strong>1</strong> violation detected (or regression with <code>--fail-on-regression</code>), <strong>2</strong> configuration or runtime error.</p>
 <pre><span class="c"># A GitHub Actions step</span>
 - run: nsh-chaos run -n 200 --junit chaos.xml --sarif chaos.sarif --baseline chaos-baseline.json</pre>
-    <p>Minimizing a failure runs it again 10–40 times, up to <code>shrink.maxRuns</code>. Pass <code>--no-shrink</code> for a quick look at many seeds, then replay or rerun the seeds that failed.</p>
+    <p>Shrinking a failure re-runs it 10–40 times, up to <code>shrink.maxRuns</code>. Pass <code>--no-shrink</code> to sweep many seeds quickly, then replay or rerun only the failing seeds.</p>
   </section>
 
   <section id="library">
     <h2>In your own tests</h2>
-    <p>The library runs under plain <code>nsh test</code>, one test per seed. Add it to the app, then call <code>chaos()</code> in a test file.</p>
+    <p>The library runs directly under plain <code>nsh test</code>, creating one test per seed. Add it to your app and call <code>chaos()</code> in a test file.</p>
 <pre>nsh add github:NativeShellCloud/nsh-chaos     <span class="c"># or --path ../nsh-chaos</span></pre>
 <pre><span class="c">// App.chaos.test.tsx</span>
 <span class="k">import</span> { chaos } <span class="k">from</span> <span class="s">"nsh-chaos"</span>;
@@ -447,95 +447,95 @@ chaos({
   routes: { <span class="s">"GET https://api.example.com/feed"</span>: { body: [] } },
   probes: { loading: <span class="s">"id:loading"</span>, ready: <span class="s">"id:feed"</span> },
 }, { seeds: 30 });</pre>
-    <p>The second argument takes <code>seeds</code> (a count, or a list), <code>seed</code>, <code>scenarios</code> (replay these exactly, such as a minimized one from a report), <code>guided</code> and <code>timeout</code>. For your own driver, <code>generateScenario</code>, <code>runScenario</code>, <code>resolveConfig</code> and <code>runGuided</code> are exported too.</p>
+    <p>The second argument accepts <code>seeds</code> (a count or array), <code>seed</code>, <code>scenarios</code> (replay specific scenarios, such as a minimized failure from a report), <code>guided</code>, and <code>timeout</code>. For custom runners, <code>generateScenario</code>, <code>runScenario</code>, <code>resolveConfig</code>, and <code>runGuided</code> are also exported.</p>
   </section>
 
   <section id="blackbox">
     <h2>Black box: a built app</h2>
-    <p>When all you have is a build, <code>nsh-chaos blackbox</code> runs it as it ships: a macOS <code>.app</code>, a <code>.dmg</code> (mounted read-only, or used where it is already mounted) or an executable. It needs no source, no configuration file and no NSH.</p>
+    <p>When you only have a compiled build, <code>nsh-chaos blackbox</code> runs it as shipped: a macOS <code>.app</code>, a <code>.dmg</code> (mounted read-only, or reused if already mounted), or a standalone executable. No source code, config file, or NSH installation is required.</p>
 <pre>nsh-chaos blackbox ~/Downloads/MyApp.dmg -n 5 --duration 60
 nsh-chaos blackbox MyApp.app --preset outage,slow-loris --target <span class="s">'*.example.com'</span></pre>
-    <p>The app starts with <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and <code>ALL_PROXY</code> pointing at a proxy the command runs. The seed draws the faults that proxy applies to the app's connections. Seeds run one after another in real time, so five seeds of 60 s take about five minutes.</p>
-    <div class="aside"><p>The app runs with its own data and keychain, against its real servers. Sign in once by hand to test the signed-in app, and use an account you can afford to test with: what a run changes on the server stays changed.</p></div>
+    <p>The app launches with <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, and <code>ALL_PROXY</code> pointing at a local proxy run by <code>nsh-chaos</code>. Each seed draws the connection faults the proxy injects. Seeds run sequentially in real time, so five 60 s seeds take about five minutes.</p>
+    <div class="aside"><p>The app runs with its real local data and keychain against live servers. Sign in manually first to test authenticated flows, and use a disposable test account: server-side mutations persist.</p></div>
 
     <h3>Faults</h3>
     <div class="table"><table>
       <thead><tr><th scope="col">Preset</th><th scope="col">What happens to connections</th></tr></thead>
       <tbody>
-        <tr><td><code>flaky-network</code></td><td>About 20% are reset and about 40% take 0.3–3 s to open, for most of the run.</td></tr>
-        <tr><td><code>outage</code></td><td>Every one is reset for 5–20 s.</td></tr>
-        <tr><td><code>upstream-down</code></td><td>The proxy refuses about 90% (502) for 10–30 s.</td></tr>
-        <tr><td><code>slow-loris</code></td><td>For 10–30 s, half never open and the others take 5–20 s.</td></tr>
-        <tr><td><code>stream-stall</code></td><td>For 10–30 s, half stop delivering after 2–64 KB without closing.</td></tr>
-        <tr><td><code>throttle</code></td><td>For 10–30 s, each delivers 2–20 KB a second.</td></tr>
-        <tr><td><code>mid-stream-cut</code></td><td>For 10–30 s, about 30% are closed after 1–32 KB.</td></tr>
+        <tr><td><code>flaky-network</code></td><td>Resets ~20% of connections and delays ~40% by 0.3–3 s on open for most of the run.</td></tr>
+        <tr><td><code>outage</code></td><td>Resets every connection for 5–20 s.</td></tr>
+        <tr><td><code>upstream-down</code></td><td>Proxy refuses ~90% of connections with 502 for 10–30 s.</td></tr>
+        <tr><td><code>slow-loris</code></td><td>For 10–30 s, half of connections never open and the rest take 5–20 s.</td></tr>
+        <tr><td><code>stream-stall</code></td><td>For 10–30 s, half of connections stop forwarding after 2–64 KB without closing.</td></tr>
+        <tr><td><code>throttle</code></td><td>For 10–30 s, limits each connection to 2–20 KB/s.</td></tr>
+        <tr><td><code>mid-stream-cut</code></td><td>For 10–30 s, closes ~30% of connections after 1–32 KB.</td></tr>
       </tbody>
     </table></div>
     <h3>Checks</h3>
     <div class="table"><table>
       <thead><tr><th scope="col">Oracle</th><th scope="col">Setting (default)</th><th scope="col">Fails when</th></tr></thead>
       <tbody>
-        <tr><td><code>host-connect-rate</code></td><td><code>--max-host-rate</code> (10)</td><td>More connections than this to one host in any second, besides that second's biggest burst.</td></tr>
-        <tr><td><code>total-connect-rate</code></td><td><code>--max-total-rate</code> (30)</td><td>The same, over all hosts.</td></tr>
-        <tr><td><code>reconnect-backoff</code></td><td><code>--min-backoff</code> (200 ms)</td><td>While a host's connections keep failing, the median wait before the next is under this, or waits that are all under 1 s don't grow by half.</td></tr>
-        <tr><td><code>max-open-connections</code></td><td><code>--max-open</code> (16)</td><td>More connections than this are open at once.</td></tr>
-        <tr><td><code>app-exit</code></td><td></td><td>The app exits before the run ends: a crash, or a quit.</td></tr>
-        <tr><td><code>panic</code></td><td></td><td>A <code>panicked at</code> line in the app's output.</td></tr>
-        <tr><td><code>cpu-spin</code></td><td><code>--cpu-spin</code> (10 s)</td><td>The process stays at 90% CPU or more this long. 0 turns it off.</td></tr>
+        <tr><td><code>host-connect-rate</code></td><td><code>--max-host-rate</code> (10)</td><td>Connections to a single host exceed this count in any second, excluding that second's largest burst.</td></tr>
+        <tr><td><code>total-connect-rate</code></td><td><code>--max-total-rate</code> (30)</td><td>Same check across all hosts combined.</td></tr>
+        <tr><td><code>reconnect-backoff</code></td><td><code>--min-backoff</code> (200 ms)</td><td>While connections to a host keep failing, median delay between attempts is below this value, or delays all under 1 s fail to grow by 50%.</td></tr>
+        <tr><td><code>max-open-connections</code></td><td><code>--max-open</code> (16)</td><td>Simultaneous open connections exceed this limit.</td></tr>
+        <tr><td><code>app-exit</code></td><td></td><td>The app exits before the run finishes (crash or unexpected quit).</td></tr>
+        <tr><td><code>panic</code></td><td></td><td>App output contains a <code>panicked at</code> line.</td></tr>
+        <tr><td><code>cpu-spin</code></td><td><code>--cpu-spin</code> (10 s)</td><td>Process stays at 90% CPU or higher for this duration. Set to 0 to disable.</td></tr>
       </tbody>
     </table></div>
-    <p>Connections opened within 100 ms of each other are one burst and count as one attempt: an app that starts 13 requests at once isn't storming.</p>
+    <p>Connections opened within 100 ms of one another count as a single burst, so an app issuing 13 parallel requests on startup isn't flagged as a storm.</p>
 
     <h3>Every seed starts from the same state</h3>
-    <p>Before the first seed the app's data is saved. It is put back before each seed and after the run, so what one seed wrote doesn't change the next, and your app is left as it was. For a <code>.app</code> that is its folders under <code>~/Library</code> named by the bundle id, and its preferences. For a bare executable nothing is saved unless you name it with <code>--state</code>. The keychain isn't touched.</p>
+    <p>Before the first seed, <code>nsh-chaos</code> snapshots the app's local data and restores it before each seed and after the run, keeping seeds isolated and leaving the app intact. For a <code>.app</code>, this covers its bundle-ID directories under <code>~/Library</code> and its preferences. For a bare executable, nothing is backed up unless specified with <code>--state</code>. The keychain is never modified.</p>
     <ul>
-      <li><strong>Quit the app first.</strong> The run refuses to start while the app is open, and stops if it is opened between seeds.</li>
-      <li><strong>Ctrl-C is safe.</strong> It stops the app and puts the state back before exiting.</li>
-      <li><strong>If the run was killed outright,</strong> the next one refuses and tells you where the saved state is. <code>nsh-chaos blackbox &lt;app&gt; --restore-state</code> puts it back.</li>
+      <li><strong>Quit the app first.</strong> The run refuses to start if the app is already running, and aborts if it is launched externally between seeds.</li>
+      <li><strong>Ctrl-C is safe.</strong> Interrupting stops the app and restores saved state before exiting.</li>
+      <li><strong>After a hard kill (SIGKILL),</strong> the next run refuses to proceed and prints the backup location. Run <code>nsh-chaos blackbox &lt;app&gt; --restore-state</code> to restore it.</li>
     </ul>
-    <p>The saved copy is in <code>~/Library/Application Support/nsh-chaos/state/</code> until it is put back. It holds the app's private data, so keep it local.</p>
+    <p>Backups are stored in <code>~/Library/Application Support/nsh-chaos/state/</code> until restored. Because they contain private app data, keep them local.</p>
 
     <h3>Options</h3>
     <div class="table"><table>
       <thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>-n, --seeds N</code>, <code>--seed N</code></td><td>How many seeds (5), and the first one (1).</td></tr>
-        <tr><td><code>--duration S</code>, <code>--recovery S</code></td><td>Seconds per seed (60), and how many of them at the end have no faults (15).</td></tr>
-        <tr><td><code>--preset a,b</code></td><td>Only these presets.</td></tr>
-        <tr><td><code>--target HOSTS</code></td><td>Only fault connections to hosts matching one of these; <code>*</code> matches any text.</td></tr>
-        <tr><td><code>--state PATH</code>, <code>--no-state</code></td><td>Also save and put back this file or folder; or don't save anything.</td></tr>
-        <tr><td><code>--restore-state</code></td><td>Put back the state a killed run left saved, then exit.</td></tr>
-        <tr><td><code>--env KEY=VALUE</code>, <code>--arg ARG</code></td><td>An environment variable, or an argument, for the app. Repeat for more.</td></tr>
-        <tr><td><code>--out DIR</code></td><td>Where the report goes (default <code>.nsh-chaos/blackbox</code>).</td></tr>
-        <tr><td><code>-v, --verbose</code></td><td>Print the app's log as it runs.</td></tr>
+        <tr><td><code>-n, --seeds N</code>, <code>--seed N</code></td><td>Number of seeds (default 5) and starting seed (default 1).</td></tr>
+        <tr><td><code>--duration S</code>, <code>--recovery S</code></td><td>Seconds per seed (default 60) and calm tail duration with no faults (default 15).</td></tr>
+        <tr><td><code>--preset a,b</code></td><td>Restrict runs to these presets.</td></tr>
+        <tr><td><code>--target HOSTS</code></td><td>Fault only connections to matching hosts (<code>*</code> matches any text).</td></tr>
+        <tr><td><code>--state PATH</code>, <code>--no-state</code></td><td>Back up and restore an extra file or directory; or skip state backup entirely.</td></tr>
+        <tr><td><code>--restore-state</code></td><td>Restore state left behind by a killed run and exit.</td></tr>
+        <tr><td><code>--env KEY=VALUE</code>, <code>--arg ARG</code></td><td>Pass an environment variable or argument to the app. Repeatable.</td></tr>
+        <tr><td><code>--out DIR</code></td><td>Report output directory (default <code>.nsh-chaos/blackbox</code>).</td></tr>
+        <tr><td><code>-v, --verbose</code></td><td>Stream the app's log output during the run.</td></tr>
       </tbody>
     </table></div>
-    <p>The report folder has <code>report.json</code>, and in <code>traces/</code> a JSON trace and a readable <code>seed-N.timeline.txt</code> per seed. Failing seeds are copied to <code>failures/</code>. The exit codes are those of <a href="#reports"><code>run</code></a>.</p>
+    <p>The output directory contains <code>report.json</code> plus a JSON trace and readable <code>seed-N.timeline.txt</code> per seed in <code>traces/</code>. Failing seeds are copied into <code>failures/</code>. Exit codes match <a href="#reports"><code>nsh-chaos run</code></a>.</p>
 
     <h3>What it can't do</h3>
     <ul>
-      <li><strong>It sees connections, not requests.</strong> HTTPS stays encrypted: the proxy sees host, port, timing and bytes. With HTTP/2 one connection carries many requests, so a request storm inside a healthy connection is invisible. The only URLs it sees over HTTPS are those the app prints in its own WARN and ERROR log lines.</li>
-      <li><strong>It doesn't minimize or replay.</strong> A seed fixes the faults, not what the app does with them, so running a failing seed again may pass.</li>
-      <li><strong>It has no screen and no user.</strong> There are no probes and no actions: the app sits where it opens. A signed-out app may make almost no connections.</li>
-      <li><strong>It only faults traffic that honors the proxy variables.</strong> Connections it sees going around the proxy are listed in the report, and a run where nothing used the proxy says so.</li>
+      <li><strong>It sees connections, not requests.</strong> HTTPS stays encrypted: the proxy observes host, port, timing, and byte counts. Under HTTP/2, one connection multiplexes many requests, so a request storm inside a healthy connection is invisible. Over HTTPS, the only URLs seen are those printed in the app's own WARN and ERROR logs.</li>
+      <li><strong>No shrinking or deterministic replay.</strong> A seed fixes the injected faults, not the app's internal timing, so re-running a failing seed may pass.</li>
+      <li><strong>No UI probes or user actions.</strong> The app stays on whatever screen it opens to. A signed-out app may make almost no network traffic.</li>
+      <li><strong>Only proxy-aware traffic is faulted.</strong> Direct connections that bypass proxy environment variables are listed in the report, and a run with zero proxied traffic flags a warning.</li>
     </ul>
-    <p>If you have the source, use <code>nsh-chaos run</code>: it checks far more, and a failure there replays.</p>
+    <p>When you have source code, use <code>nsh-chaos run</code>: it checks far more and every failure replays deterministically.</p>
   </section>
 
   <section id="websocket">
     <h2>WebSocket apps</h2>
-    <p><code>nsh/test</code> stubs <code>fetch</code>, not WebSockets, so nsh-chaos brings its own layer in <code>"nsh-chaos/ws"</code>:</p>
+    <p><code>nsh/test</code> stubs <code>fetch</code>, not WebSockets, so <code>nsh-chaos</code> provides a WebSocket layer in <code>"nsh-chaos/ws"</code>:</p>
     <ul>
-      <li><code>createChaosWebSocket(url)</code>: the standard <code>WebSocket</code> API.</li>
+      <li><code>createChaosWebSocket(url)</code>: standard <code>WebSocket</code> API.</li>
       <li><code>connectChaosWebSocket(url)</code>: NSH's <code>websocket.connect</code> API.</li>
-      <li><code>wrapWebSocket</code>: wraps any callback-based socket factory with the same seeded faults, inside your existing tests.</li>
+      <li><code>wrapWebSocket</code>: wraps any callback-based socket factory with the same seeded faults inside existing tests.</li>
     </ul>
-    <p>Describe the healthy server in <code>wsRoutes</code>, in a script: per URL pattern, <code>onOpen</code>, <code>onMessage</code> and <code>onClose</code> handlers that get a context with <code>send()</code>. With <code>wsRoutes</code> set, the three <code>ws-</code> presets and the <code>ws-reconnect-*</code> checks turn on.</p>
+    <p>Define the healthy server under <code>wsRoutes</code> in a script, with <code>onOpen</code>, <code>onMessage</code>, and <code>onClose</code> handlers receiving a context with <code>send()</code>. Setting <code>wsRoutes</code> automatically enables the three <code>ws-</code> presets and the <code>ws-reconnect-*</code> oracles.</p>
   </section>
 
   <section id="telemetry">
     <h2>Telemetry</h2>
-    <p>Name the endpoint your app exports telemetry to (for example an OTLP <code>/v1/traces</code> URL, as nsh-otel uses) and nsh-chaos checks that failures show up in it.</p>
+    <p>Configure your app's telemetry endpoint (such as an OTLP <code>/v1/traces</code> URL used by <code>nsh-otel</code>) and <code>nsh-chaos</code> verifies that failures are reported.</p>
 <pre>[telemetry]
 endpoint = <span class="s">"POST https://otel.example.com/v1/traces"</span>
 expectWithin = <span class="s">"5s"</span>     <span class="c"># a core failure must be reported this soon</span>
@@ -546,24 +546,24 @@ maxSpanDuration = <span class="s">"30s"</span></pre>
       <thead><tr><th scope="col">Oracle</th><th scope="col">Fails when</th></tr></thead>
       <tbody>
         <tr><td><code>telemetry-blindspot</code></td><td>A core request fails and no error span or event is exported within <code>expectWithin</code>.</td></tr>
-        <tr><td><code>telemetry-storm</code></td><td>Exports go faster than <code>maxRate</code> a second.</td></tr>
-        <tr><td><code>telemetry-trace-gap</code></td><td>A failed request carried a W3C <code>traceparent</code>, but no exported span has its trace ID (<code>verifyTracePropagation</code>).</td></tr>
-        <tr><td><code>telemetry-error-context</code></td><td>An error is exported with fewer than <code>minErrorContextSpans</code> spans around it.</td></tr>
-        <tr><td><code>telemetry-span-latency</code></td><td>A span lasts longer than <code>maxSpanDuration</code>.</td></tr>
+        <tr><td><code>telemetry-storm</code></td><td>Telemetry exports exceed <code>maxRate</code> per second.</td></tr>
+        <tr><td><code>telemetry-trace-gap</code></td><td>A failed request sent a W3C <code>traceparent</code> header, but no exported span carries its trace ID (<code>verifyTracePropagation</code>).</td></tr>
+        <tr><td><code>telemetry-error-context</code></td><td>An exported error includes fewer than <code>minErrorContextSpans</code> surrounding spans.</td></tr>
+        <tr><td><code>telemetry-span-latency</code></td><td>A span exceeds <code>maxSpanDuration</code>.</td></tr>
       </tbody>
     </table></div>
   </section>
 
   <section id="determinism">
     <h2>Determinism</h2>
-    <p><strong>Controlled:</strong> the clock (manual; <code>Date.now()</code> starts at 2026-01-01 on every run), every request's answer and latency, which request meets which fault, and every user step.</p>
-    <p><strong>Not controlled, and reported rather than hidden:</strong></p>
+    <p><strong>Controlled:</strong> the manual clock (<code>Date.now()</code> starts at 2026-01-01 on every run), every request's response and latency, fault assignment per request, and every user step.</p>
+    <p><strong>Not controlled, and reported explicitly:</strong></p>
     <ul>
-      <li><strong>The app's own randomness.</strong> <code>Math.random()</code> and <code>crypto</code> in the app are real. When a failing seed behaves differently on its second run, the report says it isn't reproducible. Draw retry jitter from a source you can seed to make those replay exactly.</li>
-      <li><strong>One clock step in recorded request times, under load.</strong> NSH hands requests to the test asynchronously, so a request made at the very end of a step is sometimes recorded in the next. The app's behavior is the same on every run, so the reproducibility check compares behavior, and every check allows one step of slack.</li>
-      <li><strong>Simulation isn't a device.</strong> Headless NSH runs the real engine, layout and JavaScript, but not a device's network stack, renderer or memory pressure.</li>
+      <li><strong>App randomness.</strong> <code>Math.random()</code> and <code>crypto</code> in your app remain real. If a failing seed behaves differently on its second run, the report marks it non-reproducible. Draw retry jitter from a seedable PRNG to make those runs replay identically.</li>
+      <li><strong>One clock step of timing jitter under load.</strong> NSH delivers requests to the test runner asynchronously, so a request issued at the end of a clock step can land in the next step. Reproducibility checks compare behavior rather than raw timestamps, and every time-based oracle allows one step of slack.</li>
+      <li><strong>Simulation is not a physical device.</strong> Headless NSH runs the real engine, layout, and JavaScript, but not a device's network stack, GPU renderer, or memory pressure.</li>
     </ul>
-    <p>The repository's <a href="https://github.com/NativeShellCloud/nsh-chaos/blob/main/docs/DESIGN.md">design notes</a> cover the architecture, the measurements behind these points, and the small NSH changes that would remove the last two.</p>
+    <p>The repository's <a href="https://github.com/NativeShellCloud/nsh-chaos/blob/main/docs/DESIGN.md">design notes</a> detail the architecture, the measurements behind these limits, and the small NSH changes that would eliminate the last two.</p>
   </section>
 </main>
 </div>
